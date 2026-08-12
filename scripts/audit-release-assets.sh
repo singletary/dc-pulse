@@ -10,10 +10,12 @@ check_image() {
     file=$1
     expected_width=$2
     expected_height=$3
-    metadata=$(sips -g pixelWidth -g pixelHeight -g hasAlpha "$file")
+    metadata=$(sips -g pixelWidth -g pixelHeight -g hasAlpha -g format -g space "$file")
     echo "$metadata" | grep -q "pixelWidth: $expected_width"
     echo "$metadata" | grep -q "pixelHeight: $expected_height"
     echo "$metadata" | grep -q "hasAlpha: no"
+    echo "$metadata" | grep -q "format: png"
+    echo "$metadata" | grep -q "space: RGB"
 }
 
 check_screenshot_set() {
@@ -21,10 +23,14 @@ check_screenshot_set() {
     width=$2
     height=$3
     count=0
-    for file in "$directory"/*.png; do
+    for prefix in 01-near-you 02-map 03-requests 04-places; do
+        file="$directory/$prefix.png"
+        test -f "$file"
         check_image "$file" "$width" "$height"
         count=$((count + 1))
     done
+    actual_count=$(find "$directory" -maxdepth 1 -type f -name '*.png' -print | wc -l | tr -d ' ')
+    test "$actual_count" -eq 4
     test "$count" -eq 4
 }
 

@@ -24,6 +24,7 @@ struct AboutView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("about.version")
             }
 
             Section("Connect") {
@@ -38,8 +39,17 @@ struct AboutView: View {
                 destinationLink("Data sources and methodology", systemImage: "building.columns", destination: .dataInformation)
             }
 
+            Section("Privacy and data") {
+                Text(AboutContent.privacySummary)
+                    .accessibilityIdentifier("about.privacy-summary")
+                Text(AboutContent.locationDisclosure)
+                    .accessibilityIdentifier("about.location-disclosure")
+                destinationLink("Read the privacy policy", systemImage: "hand.raised", destination: .privacy)
+            }
+
             Section("Independent service") {
                 Text(AboutContent.independentDisclaimer)
+                    .accessibilityIdentifier("about.independent-disclosure")
                 Text("For emergencies, call 911. Use official District services to submit or confirm government requests.")
                     .font(.callout.weight(.semibold))
             }

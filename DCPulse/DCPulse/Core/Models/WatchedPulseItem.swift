@@ -36,7 +36,10 @@ final class WatchedPulseItem {
     @MainActor func update(from item: PulseItem, now: Date = .now) {
         if statusRawValue != item.status.rawValue {
             if let previous = PulseItem.Status(rawValue: statusRawValue),
-               item.status.isNotificationWorthyTransition(from: previous) {
+               case .statusChanged = WatchLifecycleEventPolicy.event(
+                previous: previous,
+                current: item.status
+               ) {
                 previousStatusRawValue = statusRawValue
                 statusChangedAt = now
             }

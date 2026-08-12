@@ -9,9 +9,13 @@ enum UITestScenario {
     private enum Scenario: String {
         case watchRestoration = "watch-restoration"
         case followedPlaceNavigation = "followed-place-navigation"
+        case savedHomeConfirmation = "saved-home-confirmation"
     }
 
-    static func prepareIfRequested(in modelContext: ModelContext) {
+    static func prepareIfRequested(
+        in modelContext: ModelContext,
+        homeLocation: HomeLocationStore
+    ) {
         guard let value = ProcessInfo.processInfo.environment[environmentKey],
               let scenario = Scenario(rawValue: value) else { return }
 
@@ -20,6 +24,15 @@ enum UITestScenario {
             prepareWatchRestoration(in: modelContext)
         case .followedPlaceNavigation:
             prepareFollowedPlaceNavigation(in: modelContext)
+        case .savedHomeConfirmation:
+            guard let coordinate = PulseItem.Coordinate(
+                latitude: 38.8977,
+                longitude: -77.0365
+            ) else { return }
+            homeLocation.save(
+                address: "1600 Pennsylvania Avenue NW, Washington, DC",
+                coordinate: coordinate
+            )
         }
     }
 

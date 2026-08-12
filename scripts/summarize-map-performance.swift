@@ -99,6 +99,7 @@ let finalItems = bounded.flatMap { capture(#"count=(\d+)"#, in: $0.message) } ??
 let outcome = coverageEnd.flatMap { capture(#"outcome=([A-Za-z]+)"#, in: $0.message) } ?? ""
 
 var sourceTotals: [String: Double] = [:]
+var stageTotals: [String: Double] = [:]
 var sourceFailures: [String: Int] = [:]
 var failedSourceRequests = 0
 var timedOutSourceRequests = 0
@@ -122,6 +123,20 @@ for (id, begin) in intervalBegins where begin.name == "Map Source Request" {
     }
 }
 
+let measuredStages = [
+    "ArcGIS Transport",
+    "ArcGIS Decoding",
+    "Pulse Item Mapping",
+    "Map Item Merge",
+    "Map Cache Encoding",
+    "Map Annotation Diff",
+    "Map Annotation Apply"
+]
+for (id, begin) in intervalBegins where measuredStages.contains(begin.name) {
+    guard let end = intervalEnds[id] else { continue }
+    stageTotals[begin.name, default: 0] += end.date.timeIntervalSince(begin.date)
+}
+
 let columns = [
     radius,
     cacheState,
@@ -134,6 +149,13 @@ let columns = [
     formatted(seconds(from: presentation.date, to: firstEvent(named: "Close-in Coverage Complete"))),
     formatted(seconds(from: presentation.date, to: bounded)),
     formatted(coverageDuration),
+    formatted(stageTotals["ArcGIS Transport"]),
+    formatted(stageTotals["ArcGIS Decoding"]),
+    formatted(stageTotals["Pulse Item Mapping"]),
+    formatted(stageTotals["Map Item Merge"]),
+    formatted(stageTotals["Map Cache Encoding"]),
+    formatted(stageTotals["Map Annotation Diff"]),
+    formatted(stageTotals["Map Annotation Apply"]),
     finalItems,
     outcome,
     formatted(sourceTotals["dc311"]),

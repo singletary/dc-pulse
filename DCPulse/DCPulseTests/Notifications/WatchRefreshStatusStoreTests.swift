@@ -10,14 +10,18 @@ struct WatchRefreshStatusStoreTests {
         let success = Date(timeIntervalSince1970: 200)
         let store = WatchRefreshStatusStore(defaults: defaults)
 
-        store.begin(at: attempt)
+        #expect(store.begin(trigger: .launch, at: attempt))
+        #expect(store.activeTrigger == .launch)
+        #expect(!store.begin(trigger: .foreground, at: attempt.addingTimeInterval(1)))
         store.complete(success: false, at: success)
+        #expect(store.activeTrigger == nil)
         #expect(store.lastAttempt == attempt)
         #expect(store.lastSuccess == nil)
 
+        #expect(store.begin(trigger: .manual, at: success))
         store.complete(success: true, at: success)
         let restored = WatchRefreshStatusStore(defaults: defaults)
-        #expect(restored.lastAttempt == attempt)
+        #expect(restored.lastAttempt == success)
         #expect(restored.lastSuccess == success)
     }
 }

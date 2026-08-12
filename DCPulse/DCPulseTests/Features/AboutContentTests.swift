@@ -22,6 +22,10 @@ struct AboutContentTests {
     @Test func essentialTrustTextRemainsAvailableOffline() {
         #expect(AboutContent.independentDisclaimer.contains("independent"))
         #expect(AboutContent.dataAttribution.contains("DC 311"))
+        #expect(AboutContent.privacySummary.contains("no accounts"))
+        #expect(AboutContent.privacySummary.contains("Removing Home"))
+        #expect(AboutContent.locationDisclosure.contains("ArcGIS"))
+        #expect(AboutContent.locationDisclosure.contains("does not upload"))
         #expect(AboutContent.license.contains("MIT License"))
         #expect(AboutContent.license.contains("THE SOFTWARE IS PROVIDED"))
     }

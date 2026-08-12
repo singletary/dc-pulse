@@ -159,6 +159,38 @@ final class DCPulseUITests: XCTestCase {
     }
 
     @MainActor
+    func testSavedHomeConfirmationAtLargestAccessibilityTextAndRemoval() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["DCPULSE_UI_TEST_SCENARIO"] = "saved-home-confirmation"
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"
+        ]
+        app.launch()
+
+        let savedHome = app.descendants(matching: .any)["pulse.home.saved"]
+        scrollToElement(savedHome, in: app)
+        XCTAssertEqual(
+            savedHome.label,
+            "Saved as Home, 1600 Pennsylvania Avenue NW, Washington, DC"
+        )
+        XCTAssertGreaterThanOrEqual(savedHome.frame.height, 44)
+
+        openPlaces(in: app)
+        let removeHome = app.buttons["places.home.remove"]
+        scrollToElement(removeHome, in: app)
+        removeHome.tap()
+        let confirmRemoval = app.buttons["places.home.remove.confirm"].firstMatch
+        XCTAssertTrue(confirmRemoval.waitForExistence(timeout: 5))
+        confirmRemoval.tap()
+        XCTAssertTrue(app.buttons["Add Home Address"].waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Near You"].tap()
+        XCTAssertTrue(app.navigationBars["Near You"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.descendants(matching: .any)["pulse.home.saved"].exists)
+    }
+
+    @MainActor
     func testNearYouVoiceOverLabelsAndDescriptions() throws {
         let app = XCUIApplication()
         app.launch()
@@ -205,9 +237,20 @@ final class DCPulseUITests: XCTestCase {
 
         XCTAssertTrue(app.navigationBars["About DC Pulse"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["DC Pulse"].exists)
+        let version = app.descendants(matching: .any)["about.version"]
+        XCTAssertTrue(version.exists)
+        XCTAssertTrue(version.label.contains("Version 1.0 (13)"))
         XCTAssertTrue(app.descendants(matching: .any)["about.website"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["about.privacy"].exists)
         XCTAssertTrue(app.descendants(matching: .any)["about.source-code"].exists)
+
+        let privacySummary = app.staticTexts["about.privacy-summary"]
+        scrollToElement(privacySummary, in: app)
+        XCTAssertTrue(app.staticTexts["about.location-disclosure"].exists)
+
+        let independentDisclosure = app.staticTexts["about.independent-disclosure"]
+        scrollToElement(independentDisclosure, in: app)
+        XCTAssertTrue(independentDisclosure.label.contains("independent application"))
     }
 
     @MainActor

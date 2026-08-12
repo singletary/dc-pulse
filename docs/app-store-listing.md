@@ -46,7 +46,7 @@ This document is the canonical copy-ready metadata package for the first public 
 >
 > BUILT WITH PRIVACY IN MIND
 >
-> DC Pulse has no account system, advertising, or developer analytics. Saved places, watches, preferences, cached results, and the notification inbox remain on your device. Photo suggestions are generated on-device. Location access is optional—you can browse by ward or search around a DC address instead.
+> DC Pulse has no account system, advertising, or developer analytics. Saved places, watches, preferences, cached results, and the notification inbox remain on your device. You can remove the saved Home address from Places, and deleting the app removes the remaining local data. Photo suggestions are generated on-device. Location access is optional—you can browse by ward or search around a DC address instead.
 >
 > DC Pulse is an independent application and is not an official application of the Government of the District of Columbia. Public-record availability, accuracy, categorization, geocoding, and update timing depend on the source agencies. DC Pulse does not create, manage, resolve, approve, or verify government requests or permits.
 
@@ -83,7 +83,7 @@ App Store Connect adds the copyright symbol automatically.
 - License agreement: Apple's standard EULA
 - Release option: **Manually release this version** for the first public launch
 - Content rights: **Yes, the app accesses third-party public records.** DC government/DC Open Data attribution is included, and the app links to authoritative sources.
-- Age rating: expected to be the lowest general-audience rating, subject to completing Apple's current questionnaire truthfully. DC Pulse does not provide unrestricted web access, social networking, chat, purchases, gambling, or in-app user publishing.
+- Age rating: expected Apple global rating **4+**, subject to completing Apple's current questionnaire truthfully and confirming the calculated regional panels. DC Pulse has no parental controls or age assurance and does not provide unrestricted web access, user-generated content, messaging/chat, advertising, social media, gambling, loot boxes, contests, or objectionable content. Choose **Not Applicable** for Made for Kids and for an override to a higher rating.
 
 ## App Privacy recommendation
 
@@ -122,6 +122,8 @@ This product-page disclosure is separate from `PrivacyInfo.xcprivacy`, which cor
 > Restaurant Health is data-gated. The current generic DC Health destinations are not represented as nearby inspection integration. Before advertising this feature, DC Pulse must either provide a useful location-centered map backed by an approved source or remove the placeholder destinations from the public release.
 >
 > DC Pulse is not affiliated with or endorsed by the Government of the District of Columbia. Source attribution and limitations are visible in the app and at https://dcpulseapp.com/#data.
+>
+> The About screen shows the installed version/build, an offline privacy summary, public-data attribution, the independent-app disclosure, and links to support and the full privacy policy.
 
 App Review contact first/last name, telephone number, and account email must be entered privately by the account holder. Use a monitored private address and reachable phone number for Apple's review contact fields; do not commit them to the repository.
 
@@ -144,4 +146,4 @@ Simulator’s iPhone 17 Pro window, with large storefront-readable headlines.
 - Complete [App Store readiness](app-store-readiness.md) and the current gates in [release status](release-status.md) before submission.
 - Keep restaurant inspection language data-gated until useful nearby results are backed by an approved source.
 - Confirm the monitored support form, complete the age-rating and App Privacy questionnaires, enter private review contact details, finish export compliance, select the internally verified release build, and choose manual release.
-- Do not submit for public App Review until the external TestFlight pass and physical-device gates are stable.
+- Submit only after the non-device release gates in [Release status](release-status.md) are complete. External TestFlight and physical-device passes are optional; a specifically reported defect must still be triaged.

@@ -11,6 +11,7 @@ struct PlacesView: View {
     @Environment(AppNavigation.self) private var navigation
     @Environment(NotificationService.self) private var notificationService
     @Environment(WatchRefreshStatusStore.self) private var watchRefreshStatus
+    @Environment(AppRefreshAvailability.self) private var appRefreshAvailability
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \WatchedPulseItem.watchedAt, order: .reverse) private var watchedItems: [WatchedPulseItem]
     @Query(sort: \FollowedPlace.followedAt, order: .reverse) private var followedPlaces: [FollowedPlace]
@@ -18,6 +19,7 @@ struct PlacesView: View {
     @State private var showingAddressSearch = false
     @State private var showingManualHome = false
     @State private var showingFollowSearch = false
+    @State private var showingRemoveHomeConfirmation = false
     var body: some View {
         List {
             Section("Current search area") {
@@ -59,6 +61,12 @@ struct PlacesView: View {
                     Button { showingManualHome = true } label: {
                         Label("Change Home Address", systemImage: "pencil")
                     }
+                    Button(role: .destructive) {
+                        showingRemoveHomeConfirmation = true
+                    } label: {
+                        Label("Remove Home", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("places.home.remove")
                     Toggle("Auto-watch nearby items", isOn: autoWatchBinding)
                     if autoWatchSettings.isEnabled {
                         Picker("Auto-watch distance", selection: autoWatchDistanceBinding) {
@@ -182,6 +190,7 @@ struct PlacesView: View {
             }
             Section("Alerts") {
                 notificationControls
+                backgroundRefreshRecovery
                 if watchRefreshStatus.isRefreshing {
                     HStack { Spacer(); ProgressView("Checking watched items…"); Spacer() }
                 } else {
@@ -226,6 +235,17 @@ struct PlacesView: View {
         .sheet(isPresented: $showingAddressSearch) { AddressSearchView() }
         .sheet(isPresented: $showingFollowSearch) { AddressSearchView(mode: .follow) }
         .sheet(isPresented: $showingManualHome) { HomeAddressEntryView() }
+        .confirmationDialog(
+            "Remove Home?",
+            isPresented: $showingRemoveHomeConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Remove Home", role: .destructive) { removeHome() }
+                .accessibilityIdentifier("places.home.remove.confirm")
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This removes the saved address and turns off Home auto-watch. Existing watched items remain available.")
+        }
         .task { await notificationService.refreshAuthorizationState() }
     }
 
@@ -251,6 +271,14 @@ struct PlacesView: View {
     private func restore(_ watched: WatchedPulseItem) {
         watched.restore()
         try? modelContext.save()
+    }
+
+    private func removeHome() {
+        HomeRemovalCoordinator.remove(
+            homeLocation: homeLocation,
+            autoWatchSettings: autoWatchSettings,
+            notificationService: notificationService
+        )
     }
 
     private func load(_ place: FollowedPlace) {
@@ -347,6 +375,26 @@ struct PlacesView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text("System alerts are sent only after DC Pulse refreshes and finds matching activity. Delivery is not immediate.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private var backgroundRefreshRecovery: some View {
+        switch appRefreshAvailability.state {
+        case .available, .unknown:
+            EmptyView()
+        case .denied:
+            Label("Background App Refresh is off", systemImage: "arrow.clockwise.circle")
+                .foregroundStyle(.secondary)
+            Text("DC Pulse can still check watched items while the app is open.")
+                .font(.caption).foregroundStyle(.secondary)
+            Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
+                Label("Open Settings", systemImage: "gear")
+            }
+        case .restricted:
+            Label("Background refresh is restricted", systemImage: "arrow.clockwise.circle")
+                .foregroundStyle(.secondary)
+            Text("DC Pulse can still check watched items while the app is open. This restriction may be managed by the device or account.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }

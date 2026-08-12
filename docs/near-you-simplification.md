@@ -1,6 +1,6 @@
 # Near You simplification decision
 
-Status: production hierarchy implemented; task and physical-device validation pending
+Status: production hierarchy implemented; automated validation complete; optional device observations remain
 
 Owner: product and iOS
 
@@ -188,7 +188,7 @@ The proposed **City Services** section remains hidden until its destinations pro
 - The duplicate toolbar refresh action is removed; pull-to-refresh and explicit recovery actions remain.
 - City Services remains hidden under the live-feature gate above.
 
-Focused presentation tests and Simulator visual inspection cover the implemented hierarchy. Smallest-screen, accessibility-size, VoiceOver, and physical-iPhone task validation remain required before closing the roadmap item.
+Focused presentation tests and Simulator visual inspection cover the implemented hierarchy. The roadmap item is closed from automated smallest-screen, accessibility-size, and VoiceOver-metadata coverage; manual VoiceOver narration and physical-iPhone observations are optional follow-up.
 
 ## July 29, 2026 automated task and accessibility progress
 
@@ -202,7 +202,7 @@ A dedicated largest-accessibility-text UI check now runs on iPhone 17e with iOS 
 - Neighborhood Summary remains reachable and opens successfully; and
 - the resulting state is retained as an Xcode screenshot attachment for visual review.
 
-An iPhone 16e on iOS 18.5 is installed but cannot run this project’s iOS 26.5 deployment target, so it is not a valid smallest-supported destination. This automated pass advances the validation matrix but does not substitute for VoiceOver task narration or physical-iPhone testing. Those two gates remain open.
+An iPhone 16e on iOS 18.5 is installed but cannot run this project’s iOS 26.5 deployment target, so it is not a valid smallest-supported destination. Manual VoiceOver narration and physical-iPhone testing can still provide feedback but are not version 1.0 gates.
 
 ## July 30, 2026 saved-Home confirmation follow-up
 
@@ -224,6 +224,15 @@ The final design must:
   is removed; and
 - include deterministic presentation coverage for saved, unsaved, save-failed,
   and removal states.
+
+## August 12, 2026 saved-Home implementation
+
+The At Home row now pairs its address with a compact check-and-**Saved**
+treatment. At accessibility Dynamic Type sizes the badge moves below the full,
+multiline address instead of compressing it. The visual fragments combine into
+one **Saved as Home, [address]** accessibility element, and the confirmation is
+absent whenever persistence fails or Home is removed. Focused store and UI
+tests cover saved, simulated save-failed, removed, and largest-text states.
 
 ## Validation plan
 

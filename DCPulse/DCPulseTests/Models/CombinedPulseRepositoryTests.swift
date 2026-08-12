@@ -24,17 +24,22 @@ struct CombinedPulseRepositoryTests {
 
     @Test func returnsHealthySourceWithWarningWhenAnotherSourceFails() async throws {
         let item = try #require(SampleData.items.first)
-        let repository = CombinedPulseRepository(sources: [
-            .init(name: "DC 311", repository: FixedRepository(result: .failure(TestFailure.expected))),
-            .init(name: "Building Permits", repository: FixedRepository(result: .success(.init(items: [item], nextOffset: 1, hasMore: false))))
-        ])
+        let diagnostics = RecordingSourceDiagnostics()
+        let repository = CombinedPulseRepository(
+            sources: [
+                .init(name: "DC 311", repository: FixedRepository(result: .failure(TestFailure.expected))),
+                .init(name: "Building Permits", repository: FixedRepository(result: .success(.init(items: [item], nextOffset: 1, hasMore: false))))
+            ],
+            diagnostics: diagnostics
+        )
 
         let page = try await repository.nearbyItems(
             coordinate: SampleData.center, radiusMiles: 0.5, days: 30, offset: 0, limit: 30
         )
 
         #expect(page.items == [item])
-        #expect(page.warnings == ["DC 311 records are temporarily unavailable."])
+        #expect(page.warnings == ["DC 311 could not respond. Retry to check it again."])
+        #expect(diagnostics.milestones == [.sourceFailed])
     }
 
     @Test func balancesPageSizeAcrossThreeSources() async throws {
@@ -69,7 +74,7 @@ struct CombinedPulseRepositoryTests {
         )
 
         #expect(page.items == [item])
-        #expect(page.warnings == ["Slow permits records are temporarily unavailable."])
+        #expect(page.warnings == ["Slow permits took too long to respond. Retry to check it again."])
     }
 
     @Test func reportsAnAppDeadlineSeparatelyFromAServiceFailure() async throws {
@@ -94,6 +99,7 @@ struct CombinedPulseRepositoryTests {
         )
 
         #expect(diagnostics.outcomes == [.succeeded, .timedOut])
+        #expect(diagnostics.milestones == [.sourceTimedOut])
     }
 
     @Test func sourceSpecificDeadlineCanAccommodateAMeasuredSlowSource() async throws {
@@ -163,9 +169,14 @@ private struct DelayedRepository: PulseRepositoryProtocol {
 private final class RecordingSourceDiagnostics: MapPerformanceDiagnosticsProtocol, @unchecked Sendable {
     private let lock = NSLock()
     private var recordedOutcomes: [MapPerformanceOutcome] = []
+    private var recordedMilestones: [MapPerformanceMilestone] = []
 
     var outcomes: [MapPerformanceOutcome] {
         lock.withLock { recordedOutcomes.sorted { $0.rawValue < $1.rawValue } }
+    }
+
+    var milestones: [MapPerformanceMilestone] {
+        lock.withLock { recordedMilestones }
     }
 
     func begin(
@@ -187,5 +198,7 @@ private final class RecordingSourceDiagnostics: MapPerformanceDiagnosticsProtoco
         _ milestone: MapPerformanceMilestone,
         context: MapPerformanceContext,
         itemCount: Int
-    ) {}
+    ) {
+        lock.withLock { recordedMilestones.append(milestone) }
+    }
 }

@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "candidate": {
+    "appName": "DC Pulse",
+    "bundleIdentifier": "com.dcpulseapp.DCPulse",
+    "marketingVersion": "1.0",
+    "buildNumber": 13,
+    "highestUploadedBuild": 12
+  },
+  "ageRating": {
+    "expectedGlobalRating": "4+",
+    "madeForKids": false,
+    "overrideToHigherRating": false,
+    "inAppControls": {
+      "parentalControls": false,
+      "ageAssurance": false
+    },
+    "capabilities": {
+      "unrestrictedWebAccess": false,
+      "userGeneratedContent": false,
+      "messagingAndChat": false,
+      "advertising": false,
+      "socialMedia": false,
+      "socialMediaDisabledForUsersUnder13": false
+    },
+    "contentFrequency": {
+      "profanityOrCrudeHumor": "none",
+      "horrorOrFearThemes": "none",
+      "alcoholTobaccoOrDrugUse": "none",
+      "healthAndWellnessTopics": "none",
+      "medicalOrTreatmentInformation": "none",
+      "matureOrSuggestiveThemes": "none",
+      "sexualContentOrNudity": "none",
+      "graphicSexualContentOrNudity": "none",
+      "cartoonOrFantasyViolence": "none",
+      "realisticViolence": "none",
+      "prolongedGraphicOrSadisticViolence": "none",
+      "gunsOrOtherWeapons": "none",
+      "simulatedGambling": "none",
+      "contests": "none"
+    },
+    "chanceBasedActivities": {
+      "gambling": false,
+      "lootBoxes": false
+    }
+  },
+  "appPrivacy": {
+    "tracking": false,
+    "developerAdvertising": false,
+    "thirdPartyAdvertising": false,
+    "developerAnalytics": false,
+    "developerDiagnostics": false,
+    "dataLinkedToIdentity": false,
+    "privacyPolicyURL": "https://dcpulseapp.com/#privacy",
+    "privacyChoicesURLRequired": false,
+    "conservativeDataTypes": [
+      {
+        "type": "Precise Location",
+        "linkedToIdentity": false,
+        "usedForTracking": false,
+        "purposes": [
+          "App Functionality"
+        ],
+        "recipient": "DC government ArcGIS services"
+      }
+    ]
+  },
+  "exportCompliance": {
+    "usesNonExemptEncryption": false,
+    "implementsProprietaryOrNonStandardCryptography": false,
+    "usesOnlyAppleOperatingSystemHTTPS": true,
+    "documentationUploadExpected": false,
+    "accountOwnerLegalConfirmationRequired": true
+  },
+  "reviewAndRelease": {
+    "signInRequired": false,
+    "demoAccountRequired": false,
+    "reviewContactStatus": "owner-entry-required",
+    "releaseMethod": "manual",
+    "phasedRelease": false,
+    "primaryCategory": "Reference",
+    "secondaryCategory": "Navigation",
+    "primaryLanguage": "en-US",
+    "initialTerritories": [
+      "US"
+    ],
+    "contentRightsUsesThirdPartyContent": true
+  }
+}

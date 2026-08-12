@@ -429,8 +429,6 @@ final class PulseDataStore {
         let coordinate = searchCoordinate
         let selectedRadius = radius
         let selectedPeriod = period
-        mapCoverageWarning = nil
-        mapCoverageIssues = []
         mapCoverageCompletedUnits = 0
         mapCoverageTotalUnits = selectedRadius == .quarterMile ? 1 : 2
         mapCoverageLoadingDescription = selectedRadius == .quarterMile
@@ -503,7 +501,7 @@ final class PulseDataStore {
             context: sessionContext,
             itemCount: items.count
         )
-        await saveCache(preservingCachedTimestamp: isShowingCachedResults)
+        await saveCache()
     }
 
     func retry() async {
@@ -513,6 +511,11 @@ final class PulseDataStore {
 
     func retryMapCoverage() async {
         await prepareMapResults()
+    }
+
+    func dismissMapCoverageWarning() {
+        mapCoverageWarning = nil
+        mapCoverageIssues = []
     }
 
     func selectRadius(_ radius: Radius) async {
@@ -950,6 +953,7 @@ final class PulseDataStore {
            abs(entry.coordinate.latitude - coordinate.latitude) < 0.0005,
            abs(entry.coordinate.longitude - coordinate.longitude) < 0.0005 {
             applyCacheEntry(entry, placeName: placeName, restoreCoordinate: false)
+            reportCacheMilestone(.cacheHit, itemCount: entry.items.count)
             return true
         }
 
@@ -959,9 +963,11 @@ final class PulseDataStore {
               entry.period == period,
               abs(entry.coordinate.latitude - coordinate.latitude) < 0.0005,
               abs(entry.coordinate.longitude - coordinate.longitude) < 0.0005 else {
+            reportCacheMilestone(.cacheMiss, itemCount: 0)
             return false
         }
         applyCacheEntry(entry, placeName: placeName, restoreCoordinate: false)
+        reportCacheMilestone(.cacheHit, itemCount: entry.items.count)
         await migrateLegacyCache(entry)
         return true
     }
@@ -974,19 +980,36 @@ final class PulseDataStore {
             radius = entry.radius
             period = entry.period
             applyCacheEntry(entry, placeName: entry.placeName, restoreCoordinate: true)
+            reportCacheMilestone(.cacheHit, itemCount: entry.items.count)
             return true
         }
 
         guard let entry = legacyCacheEntry(),
               isCacheCandidate(entry),
               isFresh(entry) else {
+            reportCacheMilestone(.cacheMiss, itemCount: 0)
             return false
         }
         radius = entry.radius
         period = entry.period
         applyCacheEntry(entry, placeName: entry.placeName, restoreCoordinate: true)
+        reportCacheMilestone(.cacheHit, itemCount: entry.items.count)
         await migrateLegacyCache(entry)
         return true
+    }
+
+    private func reportCacheMilestone(
+        _ milestone: MapPerformanceMilestone,
+        itemCount: Int
+    ) {
+        mapPerformanceDiagnostics.milestone(
+            milestone,
+            context: MapPerformanceContext(
+                radiusMiles: radius.rawValue,
+                limit: itemCount
+            ),
+            itemCount: itemCount
+        )
     }
 
     private func applyCacheEntry(

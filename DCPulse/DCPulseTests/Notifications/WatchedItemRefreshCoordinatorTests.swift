@@ -49,6 +49,42 @@ struct WatchedItemRefreshCoordinatorTests {
         #expect(result.transitions.isEmpty)
     }
 
+    @Test func batchesIdentifiersPerSourceWithoutDuplicatingThem() async throws {
+        let request = try #require(SampleData.items.first { $0.id.source == .serviceRequests311 })
+        let repository = RecordingWatchedRefreshRepository(source: .serviceRequests311)
+        let coordinator = WatchedItemRefreshCoordinator(
+            repositories: [repository],
+            batchSize: 2
+        )
+        let watched = (0..<5).map { index in
+            PulseItem(
+                id: .init(source: .serviceRequests311, sourceIdentifier: "request-\(index)"),
+                category: request.category,
+                subtype: request.subtype,
+                title: request.title,
+                summary: request.summary,
+                status: request.status,
+                openedAt: request.openedAt,
+                updatedAt: request.updatedAt,
+                closedAt: request.closedAt,
+                coordinate: request.coordinate,
+                address: request.address,
+                wardOrNeighborhood: request.wardOrNeighborhood,
+                responsibleAgency: request.responsibleAgency,
+                sourceAttributes: request.sourceAttributes,
+                sourceURL: request.sourceURL
+            )
+        }
+
+        _ = try await coordinator.refresh(watched + [watched[0]])
+
+        #expect(await repository.batches == [
+            ["request-0", "request-1"],
+            ["request-2", "request-3"],
+            ["request-4"]
+        ])
+    }
+
     private func copy(_ item: PulseItem, status: PulseItem.Status) -> PulseItem {
         PulseItem(
             id: item.id, category: item.category, subtype: item.subtype, title: item.title,
@@ -72,3 +108,15 @@ private struct StubWatchedRefreshRepository: WatchedItemRefreshRepositoryProtoco
 }
 
 private enum TestRefreshError: Error { case expected }
+
+private actor RecordingWatchedRefreshRepository: WatchedItemRefreshRepositoryProtocol {
+    let source: PulseItem.Source
+    private(set) var batches: [[String]] = []
+
+    init(source: PulseItem.Source) { self.source = source }
+
+    func items(withIdentifiers identifiers: [String]) -> [PulseItem] {
+        batches.append(identifiers)
+        return []
+    }
+}

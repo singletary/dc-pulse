@@ -31,37 +31,58 @@ struct PulseMapViewModelTests {
         #expect(
             MapStatusPresentation(
                 isUpdating: false,
+                completedUnits: 0,
+                totalUnits: 0,
                 warning: nil,
                 lastUpdated: refreshedAt
-            ) == .refreshed(refreshedAt)
+            ) == .refreshed(refreshedAt, warning: nil)
         )
         #expect(
             MapStatusPresentation(
                 isUpdating: true,
+                completedUnits: 1,
+                totalUnits: 2,
                 warning: nil,
                 lastUpdated: refreshedAt
-            ) == .refreshed(refreshedAt)
+            ) == .updating(
+                lastUpdated: refreshedAt,
+                completedUnits: 1,
+                totalUnits: 2,
+                warning: nil
+            )
         )
     }
 
     @Test func mapStatusShowsErrorsAndInitialLoadingOnlyWhenNeeded() {
+        let refreshedAt = Date(timeIntervalSince1970: 1_800_000_000)
         #expect(
             MapStatusPresentation(
                 isUpdating: false,
+                completedUnits: 0,
+                totalUnits: 0,
                 warning: "DC 311 could not update.",
-                lastUpdated: Date()
-            ) == .warning("DC 311 could not update.")
+                lastUpdated: refreshedAt
+            ) == .refreshed(refreshedAt, warning: "DC 311 could not update.")
         )
         #expect(
             MapStatusPresentation(
                 isUpdating: true,
+                completedUnits: 0,
+                totalUnits: 0,
                 warning: nil,
                 lastUpdated: nil
-            ) == .loading
+            ) == .updating(
+                lastUpdated: nil,
+                completedUnits: 0,
+                totalUnits: 0,
+                warning: nil
+            )
         )
         #expect(
             MapStatusPresentation(
                 isUpdating: false,
+                completedUnits: 0,
+                totalUnits: 0,
                 warning: nil,
                 lastUpdated: nil
             ) == .hidden

@@ -15,15 +15,21 @@ This is the operational readiness checklist for TestFlight and App Review. Curre
 
 Signing, capabilities, entitlements, bundle identifiers, and Apple-account configuration require explicit approval before changes.
 
-## External-beta gates
+## Optional external-beta feedback
 
-- Complete the internal-verification and external-distribution sequence in [release status](release-status.md), then verify location recovery, map coverage/loading, coherent status-scoped Near You totals, expanded category summary, alert preferences, watch archival, copy actions, distinct Photos/Camera behavior, followed-place navigation, and lifecycle-history migration with external testers.
-- Monitor the external beta for correctness, performance, crash, navigation, accessibility, and public-data reliability feedback before public App Store review.
+- External testing may provide additional feedback on location recovery, map coverage/loading, coherent status-scoped Near You totals, expanded category summary, alert preferences, watch archival, copy actions, Photos/Camera behavior, followed-place navigation, and lifecycle-history migration, but it is not required before public App Store review.
+- Triage any correctness, performance, crash, navigation, accessibility, or public-data reliability issue that is actually reported.
 - Keep restaurant inspection language data-gated until a nearby report map is backed by a dependable, reviewed source.
 
 The copy-ready listing, review notes, privacy recommendation, and screenshot sequence are maintained in [App Store listing](app-store-listing.md); reproducible 6.9- and 6.5-inch assets live in `marketing/app-store`.
 
 Run `scripts/audit-release-assets.sh` before selecting a candidate. It verifies the production icon, both screenshot-size sets, source privacy manifest, offline About attribution/disclosure, and live marketing/privacy/support pages. Run `scripts/audit-live-arcgis-schemas.sh` separately for the three public-data contracts. These checks do not create an archive, upload a build, or mutate App Store Connect.
+
+Run `scripts/audit-app-store-listing.swift` after changing product-page or review copy. It enforces Apple's field limits, secure first-party URLs, required privacy/independence statements, and placeholder removal. Screenshot auditing also requires the exact ordered filenames, PNG encoding, RGB color space, expected dimensions, and no alpha channel.
+
+Run `scripts/audit-app-store-submission.swift` before entering App Store Connect answers. It validates the structured [submission packet](app-store-submission.md) for candidate build selection, the current age-rating questionnaire including social-media capability, App Privacy, export compliance, private review-contact handling, categories, territory, and manual release. It also cross-checks the app target's Debug/Release version, build, bundle ID, display name, encryption declaration, source privacy manifest, and listing copy.
+
+After creating an archive, run `scripts/audit-release-archive.sh <archive-path> <build-number>`. It verifies the archived version/build, bundle identity, platform and iPhone family, permission copy, encryption declaration, privacy manifest, entitlements, and code signature. A development-signed Organizer archive is reported explicitly; the App Store export must re-sign it, and the exported product/privacy report still require review at the distribution checkpoint.
 
 ## Privacy behavior and draft disclosure
 
@@ -66,7 +72,9 @@ Generate and review the archive privacy report for every replacement upload and 
 
 The privacy policy should explain location use, direct DC ArcGIS requests, on-device Home/follow/watch storage, retention controls, notification behavior, and how deleting the app removes local data.
 
-## Physical-device quality gates
+## Optional physical-device observations
+
+The account owner accepts unreported device behavior as working for version 1.0. These checks can still produce useful follow-up feedback, but none blocks archive selection or public App Review unless a specific defect is reported.
 
 - Location: allow, deny, approximate location, out-of-DC location, and Settings recovery.
 - Notifications: allow, deny, manual watched-item check, foreground banner, and notification tap routing.

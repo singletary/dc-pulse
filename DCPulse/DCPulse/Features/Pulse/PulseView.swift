@@ -150,7 +150,23 @@ struct PulseView: View {
 
             Section("At Home") {
                 if let address = homeLocation.address {
-                    Label(address, systemImage: "house.fill").font(.subheadline)
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 6) {
+                                savedHomeAddress(address)
+                                savedHomeBadge
+                            }
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                savedHomeAddress(address)
+                                Spacer(minLength: 0)
+                                savedHomeBadge
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Saved as Home, \(address)")
+                    .accessibilityIdentifier("pulse.home.saved")
                     if homeRequests.isEmpty {
                         ContentUnavailableView("Nothing at home right now", systemImage: "checkmark.circle",
                                                description: Text("No matching requests are in the current results."))
@@ -165,6 +181,7 @@ struct PulseView: View {
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .accessibilityIdentifier("pulse.home.save")
                     Text("Track requests reported at your address.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -211,6 +228,21 @@ struct PulseView: View {
         inAppNotifications.lazy.filter(\.isUnread).count
     }
 
+    private func savedHomeAddress(_ address: String) -> some View {
+        Label(address, systemImage: "house.fill")
+            .font(.subheadline)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var savedHomeBadge: some View {
+        Label("Saved", systemImage: "checkmark.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .fixedSize()
+            .accessibilityHidden(true)
+    }
+
     private var notificationAccessibilityLabel: String {
         unreadNotificationCount == 0
             ? "Notifications"
@@ -249,7 +281,7 @@ struct PulseView: View {
         guard let home = homeLocation.address else { return [] }
         return store.items.filter { item in
             guard let address = item.address else { return false }
-            return normalized(address) == normalized(home)
+            return StreetAddressCanonicalizer.matches(address, home)
         }
     }
 
@@ -269,7 +301,7 @@ struct PulseView: View {
     private var currentLocationIsSavedHome: Bool {
         guard store.placeName == "Current Location",
               let savedAddress = homeLocation.address else { return false }
-        if let currentAddress, normalized(currentAddress) == normalized(savedAddress) {
+        if let currentAddress, StreetAddressCanonicalizer.matches(currentAddress, savedAddress) {
             return true
         }
         guard let currentCoordinate = locationService.coordinate,
@@ -422,10 +454,6 @@ struct PulseView: View {
     private func saveCurrentAsHome() {
         guard let address = currentAddress, let coordinate = locationService.coordinate else { return }
         homeLocation.save(address: address, coordinate: coordinate)
-    }
-
-    private func normalized(_ value: String) -> String {
-        String(value.lowercased().filter { $0.isLetter || $0.isNumber })
     }
 
 }

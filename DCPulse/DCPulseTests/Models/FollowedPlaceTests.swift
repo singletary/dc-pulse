@@ -18,7 +18,7 @@ struct FollowedPlaceTests {
         let elsewhere = try #require(PulseItem.Coordinate(latitude: 38.92, longitude: -77.04))
 
         #expect(FollowedPlace.matches(
-            address: "9999 Example Ave. NW",
+            address: "9999 Example Avenue NW, Washington, DC 20001",
             coordinate: elsewhere,
             followedAddress: "  9999 Example Ave, NW ",
             followedStableKey: FollowedPlace.stableKey(for: coordinate)
