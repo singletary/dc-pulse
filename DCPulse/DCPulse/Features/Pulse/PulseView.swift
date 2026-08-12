@@ -249,7 +249,7 @@ struct PulseView: View {
         guard let home = homeLocation.address else { return [] }
         return store.items.filter { item in
             guard let address = item.address else { return false }
-            return normalized(address) == normalized(home)
+            return StreetAddressCanonicalizer.matches(address, home)
         }
     }
 
@@ -269,7 +269,7 @@ struct PulseView: View {
     private var currentLocationIsSavedHome: Bool {
         guard store.placeName == "Current Location",
               let savedAddress = homeLocation.address else { return false }
-        if let currentAddress, normalized(currentAddress) == normalized(savedAddress) {
+        if let currentAddress, StreetAddressCanonicalizer.matches(currentAddress, savedAddress) {
             return true
         }
         guard let currentCoordinate = locationService.coordinate,
@@ -422,10 +422,6 @@ struct PulseView: View {
     private func saveCurrentAsHome() {
         guard let address = currentAddress, let coordinate = locationService.coordinate else { return }
         homeLocation.save(address: address, coordinate: coordinate)
-    }
-
-    private func normalized(_ value: String) -> String {
-        String(value.lowercased().filter { $0.isLetter || $0.isNumber })
     }
 
 }

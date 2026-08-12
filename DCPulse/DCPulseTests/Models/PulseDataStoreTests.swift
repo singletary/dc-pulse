@@ -514,6 +514,62 @@ struct PulseDataStoreTests {
         #expect(store.mapCoverageWarning == nil)
     }
 
+    @Test func mapWarningAndTimestampRemainConsistentDuringRecovery() async throws {
+        let item = try #require(SampleData.items.first)
+        let repository = WarningThenDelayedRecoveryRepository(item: item)
+        var currentTime = Date(timeIntervalSince1970: 1_800_000_000)
+        let store = PulseDataStore(repository: repository, now: { currentTime })
+
+        await store.load()
+        await store.selectRadius(.quarterMile)
+        await store.prepareMapResults()
+
+        let warning = try #require(store.mapCoverageWarning)
+        let warningTimestamp = try #require(store.lastUpdated)
+        currentTime = currentTime.addingTimeInterval(60)
+
+        let retry = Task { await store.retryMapCoverage() }
+        try await Task.sleep(for: .milliseconds(20))
+
+        #expect(store.isMapCoverageLoading)
+        #expect(store.mapCoverageWarning == warning)
+        #expect(store.lastUpdated == warningTimestamp)
+        #expect(store.mapCoverageCompletedUnits == 0)
+        #expect(store.mapCoverageTotalUnits == 1)
+
+        await retry.value
+
+        #expect(!store.isMapCoverageLoading)
+        #expect(store.mapCoverageWarning == nil)
+        #expect(store.mapCoverageIssues.isEmpty)
+        #expect(store.lastUpdated == currentTime)
+    }
+
+    @Test func explicitlyDismissesMapCoverageWarning() async throws {
+        let initial = try #require(SampleData.items.first)
+        let repository = StubPulseRepository(results: [
+            .success(.init(items: [initial], nextOffset: 1, hasMore: false)),
+            .success(.init(items: [initial], nextOffset: 1, hasMore: true)),
+            .success(.init(
+                items: [initial],
+                nextOffset: 1,
+                hasMore: false,
+                warnings: ["DC 311 records are temporarily unavailable."]
+            ))
+        ])
+        let store = PulseDataStore(repository: repository)
+
+        await store.load()
+        await store.selectRadius(.quarterMile)
+        await store.prepareMapResults()
+        #expect(store.mapCoverageWarning != nil)
+
+        store.dismissMapCoverageWarning()
+
+        #expect(store.mapCoverageWarning == nil)
+        #expect(store.mapCoverageIssues.isEmpty)
+    }
+
     @Test func resetsSearchOptionsWithOneReload() async {
         let emptyPage = PulsePage(items: [], nextOffset: 0, hasMore: false)
         let repository = StubPulseRepository(results: [
@@ -648,8 +704,8 @@ struct PulseDataStoreTests {
         await reader.prepareMapResults()
 
         #expect(Set(reader.items.map(\.id)) == [fresh311.id, cachedPermit.id])
-        #expect(reader.isShowingCachedResults)
-        #expect(reader.cachedResultsAreStale)
+        #expect(!reader.isShowingCachedResults)
+        #expect(!reader.cachedResultsAreStale)
 
         let relaunch = PulseDataStore(
             repository: StubPulseRepository(results: [.failure(TestError.expected)]),
@@ -659,7 +715,7 @@ struct PulseDataStoreTests {
         await relaunch.selectRadius(.quarterMile)
 
         #expect(Set(relaunch.items.map(\.id)) == [fresh311.id, cachedPermit.id])
-        #expect(relaunch.lastUpdated == savedAt)
+        #expect(relaunch.lastUpdated == savedAt.addingTimeInterval(60 * 60))
         #expect(relaunch.cachedResultsAreStale)
     }
 
@@ -1017,6 +1073,34 @@ private actor DelayedInitialRepository: PulseRepositoryProtocol {
             try await Task.sleep(for: .milliseconds(120))
         }
         return .init(items: [item], nextOffset: 1, hasMore: false)
+    }
+}
+
+private actor WarningThenDelayedRecoveryRepository: PulseRepositoryProtocol {
+    let item: PulseItem
+    private var requestCount = 0
+
+    init(item: PulseItem) {
+        self.item = item
+    }
+
+    func nearbyItems(
+        coordinate: PulseItem.Coordinate,
+        radiusMiles: Double,
+        days: Int,
+        offset: Int,
+        limit: Int
+    ) async throws -> PulsePage {
+        requestCount += 1
+        if requestCount == 4 {
+            try await Task.sleep(for: .milliseconds(120))
+        }
+        return .init(
+            items: [item],
+            nextOffset: 1,
+            hasMore: requestCount == 2,
+            warnings: requestCount == 3 ? ["DC 311 records are temporarily unavailable."] : []
+        )
     }
 }
 

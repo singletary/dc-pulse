@@ -34,15 +34,6 @@ final class FollowedPlace {
         followedStableKey: String
     ) -> Bool {
         followedStableKey == stableKey(for: coordinate)
-            || normalizedAddress(followedAddress) == normalizedAddress(address)
-    }
-
-    private static func normalizedAddress(_ address: String) -> String {
-        address.trimmingCharacters(in: .whitespacesAndNewlines)
-            .lowercased()
-            .replacingOccurrences(of: ".", with: "")
-            .replacingOccurrences(of: ",", with: "")
-            .split(whereSeparator: \.isWhitespace)
-            .joined(separator: " ")
+            || StreetAddressCanonicalizer.matches(followedAddress, address)
     }
 }

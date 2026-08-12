@@ -429,8 +429,6 @@ final class PulseDataStore {
         let coordinate = searchCoordinate
         let selectedRadius = radius
         let selectedPeriod = period
-        mapCoverageWarning = nil
-        mapCoverageIssues = []
         mapCoverageCompletedUnits = 0
         mapCoverageTotalUnits = selectedRadius == .quarterMile ? 1 : 2
         mapCoverageLoadingDescription = selectedRadius == .quarterMile
@@ -503,7 +501,7 @@ final class PulseDataStore {
             context: sessionContext,
             itemCount: items.count
         )
-        await saveCache(preservingCachedTimestamp: isShowingCachedResults)
+        await saveCache()
     }
 
     func retry() async {
@@ -513,6 +511,11 @@ final class PulseDataStore {
 
     func retryMapCoverage() async {
         await prepareMapResults()
+    }
+
+    func dismissMapCoverageWarning() {
+        mapCoverageWarning = nil
+        mapCoverageIssues = []
     }
 
     func selectRadius(_ radius: Radius) async {

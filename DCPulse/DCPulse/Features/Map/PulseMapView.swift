@@ -44,42 +44,7 @@ struct PulseMapView: View {
             .accessibilityIdentifier("map.filter")
             .accessibilityHint("Opens expandable filters for data, status, time, radius, and category")
             .overlay(alignment: .top) {
-                switch mapStatusPresentation {
-                case .warning(let warning):
-                    Button {
-                        showingCoverageDetails = true
-                    } label: {
-                        Label(warning, systemImage: "exclamationmark.triangle.fill")
-                            .font(.caption.weight(.medium))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 14).padding(.vertical, 10)
-                            .frame(maxWidth: 340, alignment: .leading)
-                            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .offset(y: 54)
-                    .accessibilityIdentifier("map.coverageWarning")
-                    .accessibilityHint("Shows affected areas and retry options")
-                case .refreshed(let lastUpdated):
-                    Text("Last refreshed \(lastUpdated, style: .relative)")
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 14).padding(.vertical, 10)
-                        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .offset(y: 54)
-                        .accessibilityIdentifier("map.lastRefreshed")
-                case .loading:
-                    ProgressView()
-                        .controlSize(.small)
-                        .padding(10)
-                        .background(.ultraThinMaterial, in: Circle())
-                        .offset(y: 54)
-                        .accessibilityLabel("Updating map")
-                case .hidden:
-                    EmptyView()
-                }
+                mapStatusOverlay.offset(y: 54)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -267,9 +232,69 @@ struct PulseMapView: View {
     private var mapStatusPresentation: MapStatusPresentation {
         MapStatusPresentation(
             isUpdating: isMapUpdating,
+            completedUnits: store.mapCoverageCompletedUnits,
+            totalUnits: store.mapCoverageTotalUnits,
             warning: store.mapCoverageWarning,
             lastUpdated: store.lastUpdated
         )
+    }
+
+    @ViewBuilder private var mapStatusOverlay: some View {
+        switch mapStatusPresentation {
+        case .updating(let lastUpdated, let completedUnits, let totalUnits, let warning):
+            VStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    if let lastUpdated {
+                        Text("Last refreshed \(lastUpdated, style: .relative)")
+                            .accessibilityIdentifier("map.lastRefreshed")
+                    } else {
+                        Text("Updating map")
+                    }
+                    if let warning { coverageWarningButton(warning) }
+                }
+                if totalUnits > 0 {
+                    ProgressView(value: Double(completedUnits), total: Double(totalUnits))
+                        .accessibilityValue("\(completedUnits) of \(totalUnits) areas complete")
+                } else {
+                    ProgressView()
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Updating map")
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(width: 240)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        case .refreshed(let lastUpdated, let warning):
+            HStack(spacing: 8) {
+                Text("Last refreshed \(lastUpdated, style: .relative)")
+                    .accessibilityIdentifier("map.lastRefreshed")
+                if let warning { coverageWarningButton(warning) }
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+        case .warning(let warning):
+            coverageWarningButton(warning)
+                .padding(10)
+                .background(.ultraThinMaterial, in: Circle())
+        case .hidden:
+            EmptyView()
+        }
+    }
+
+    private func coverageWarningButton(_ warning: String) -> some View {
+        Button {
+            showingCoverageDetails = true
+        } label: {
+            Image(systemName: "exclamationmark.triangle.fill")
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(warning)
+        .accessibilityIdentifier("map.coverageWarning")
+        .accessibilityHint("Shows affected areas, dismissal, and retry options")
     }
 
     private var coverageDetails: some View {
@@ -295,6 +320,12 @@ struct PulseMapView: View {
                     }
                     .disabled(store.isMapCoverageLoading)
                     .accessibilityIdentifier("map.coverageRetry")
+
+                    Button("Dismiss Warning") {
+                        store.dismissMapCoverageWarning()
+                        showingCoverageDetails = false
+                    }
+                    .accessibilityIdentifier("map.coverageDismiss")
                 }
             }
             .navigationTitle("Map Update Details")
@@ -522,18 +553,29 @@ struct PulseMapView: View {
 }
 
 enum MapStatusPresentation: Equatable {
-    case loading
-    case refreshed(Date)
+    case updating(lastUpdated: Date?, completedUnits: Int, totalUnits: Int, warning: String?)
+    case refreshed(Date, warning: String?)
     case warning(String)
     case hidden
 
-    init(isUpdating: Bool, warning: String?, lastUpdated: Date?) {
-        if !isUpdating, let warning {
-            self = .warning(warning)
+    init(
+        isUpdating: Bool,
+        completedUnits: Int,
+        totalUnits: Int,
+        warning: String?,
+        lastUpdated: Date?
+    ) {
+        if isUpdating {
+            self = .updating(
+                lastUpdated: lastUpdated,
+                completedUnits: completedUnits,
+                totalUnits: totalUnits,
+                warning: warning
+            )
         } else if let lastUpdated {
-            self = .refreshed(lastUpdated)
-        } else if isUpdating {
-            self = .loading
+            self = .refreshed(lastUpdated, warning: warning)
+        } else if let warning {
+            self = .warning(warning)
         } else {
             self = .hidden
         }

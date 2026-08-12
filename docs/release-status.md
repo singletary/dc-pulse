@@ -1,6 +1,6 @@
 # Release status
 
-Last updated: July 30, 2026
+Last updated: August 12, 2026
 
 This is the canonical source for DC Pulse distribution state and immediate release gates. Other documents should link here instead of copying build availability that can drift.
 
@@ -12,6 +12,14 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 - Latest App Store Connect upload: **build 10**, uploaded through the full testing-and-release route on July 30, 2026
 - Build 10 release candidate: **uploaded; App Store Connect processing**
 - Public App Store: **not submitted for review**
+- August 12 verification note: App Store Connect could not be rechecked because the available browser session was not authenticated. Build 10 processing, internal physical-iPhone installation, external-group assignment, and external soak therefore remain unverified and open; no App Store Connect state was changed.
+
+## August 12 local candidate verification
+
+- Release asset and privacy-manifest audit passed; the live DC 311, Building Permit, and DDOT ArcGIS schemas remain queryable and satisfy their adapter contracts.
+- Release build and static analysis passed on the iPhone Simulator. The complete unit-test target and all 17 UI tests passed, including Map controls, largest accessibility text, focused VoiceOver metadata, Light/Dark Mode, and portrait/landscape launch coverage.
+- Development-signing preflight passed without changing the keychain or project signing configuration. Build 11 archived successfully as `DC Pulse 2026-08-12 09.08.17.xcarchive`, and Xcode's store validation completed.
+- This is local verification only. Build 11 was not uploaded, App Store Connect metadata was not changed, and the physical-device and external-beta gates below remain open.
 
 ## Immediate gate
 

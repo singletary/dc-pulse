@@ -255,6 +255,34 @@ Constrained/high-latency, offline recovery, repeated samples, and physical
 iPhone runs remain required. No timeout or retrieval-limit change is justified
 by this small successful slice.
 
+### August 12, 2026 release-preparation Simulator baseline
+
+The repeatable capture tool now streams privacy-safe signposts before launching
+the app and waits for the accepted coverage-session end. This prevents early
+launch/presentation milestones from falling out of the persisted Simulator log
+and prevents a bounded milestone from being recorded without its final outcome.
+
+Five cold/warm pairs at every radius used the iPhone 17 Pro Simulator on iOS
+26.5, the 30-day Downtown DC context, normal Wi-Fi, and the same Debug build.
+Raw CSVs remain in private temporary test storage and are not committed.
+
+| Radius | Cache | Runs | Launch-to-interactive median/p90/worst | Launch-to-first-markers median/p90/worst | Close-in median/p90/worst | Bounded median/p90/worst | Final items | Partial sources |
+| --- | --- | ---: | --- | --- | --- | --- | ---: | --- |
+| 0.25 mi | Cold | 5 | 5.118 / 6.171 / 6.171 s | 5.215 / 6.274 / 6.274 s | N/A | 24.827 / 25.746 / 25.746 s | Median 248; range 248–248 | None |
+| 0.25 mi | Warm | 5 | 3.785 / 4.389 / 4.389 s | 3.973 / 4.527 / 4.527 s | N/A | 24.392 / 24.843 / 24.843 s | Median 248; range 248–248 | One DC 311 app-deadline timeout in one run |
+| 0.5 mi | Cold | 5 | 3.584 / 3.850 / 3.850 s | 3.672 / 4.072 / 4.072 s | 24.127 / 25.366 / 25.366 s | 24.173 / 25.412 / 25.412 s | Median 677; range 677–677 | None |
+| 0.5 mi | Warm | 5 | 2.139 / 2.155 / 2.155 s | 2.302 / 2.318 / 2.318 s | 24.456 / 27.086 / 27.086 s | 24.501 / 27.134 / 27.134 s | Median 680; range 680–680 | None |
+| 1 mi | Cold | 5 | 5.348 / 6.083 / 6.083 s | 5.449 / 6.181 / 6.181 s | 21.888 / 24.158 / 24.158 s | 21.929 / 24.209 / 24.209 s | Median 798; range 798–798 | None |
+| 1 mi | Warm | 5 | 3.898 / 3.930 / 3.930 s | 4.046 / 4.075 / 4.075 s | 23.937 / 26.371 / 26.371 s | 23.995 / 26.400 / 26.400 s | Median 798; range 798–799 | One DC 311 app-deadline timeout in one run |
+
+Twenty-eight of thirty runs completed without a failed source request. The two
+partial runs each contained one isolated DC 311 app-deadline timeout; Building
+Permits and DDOT had no failures. Warm cache continued to improve
+launch-to-first-markers materially but did not reduce live bounded
+reconciliation. This supports the cached-first design and the compact genuine
+partial-source warning, while constrained/offline-recovery and physical-iPhone
+measurements remain required before closing the release gate.
+
 ### Milestones
 
 Measure wall-clock time from the initiating action to:

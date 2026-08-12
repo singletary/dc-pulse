@@ -49,9 +49,17 @@ capture_run() {
     local launch_output
     local process_id
     local completed=0
+    local stream_pid=""
 
     log_file=$(mktemp -t dc-pulse-map-performance.XXXXXX)
-    trap 'rm -f "$log_file"' RETURN
+    cleanup_capture() {
+        if [[ -n "$stream_pid" ]]; then
+            kill "$stream_pid" >/dev/null 2>&1 || true
+            wait "$stream_pid" >/dev/null 2>&1 || true
+        fi
+        rm -f "$log_file"
+    }
+    trap cleanup_capture RETURN
 
     xcrun simctl terminate "$device_udid" "$bundle_id" >/dev/null 2>&1 || true
     if [[ "$resets_install" == "yes" ]]; then
@@ -59,17 +67,24 @@ capture_run() {
         xcrun simctl install "$device_udid" "$app_path"
     fi
 
+    # Start the stream before launch so early app/presentation milestones cannot
+    # fall out of the Simulator's persisted log before bounded coverage finishes.
+    xcrun simctl spawn "$device_udid" log stream \
+        --info --debug --signpost --style ndjson \
+        --predicate "subsystem == \"$bundle_id\" AND category == \"MapPerformance\"" \
+        > "$log_file" 2>/dev/null &
+    stream_pid=$!
+    sleep 1
+
     launch_output=$(env SIMCTL_CHILD_DCPULSE_MAP_PERFORMANCE_AUTOLAUNCH=1 \
         SIMCTL_CHILD_DCPULSE_MAP_PERFORMANCE_RADIUS="$radius" \
         xcrun simctl launch "$device_udid" "$bundle_id")
     process_id=${launch_output##*: }
 
     for ((second = 0; second < timeout_seconds; second++)); do
-        xcrun simctl spawn "$device_udid" log show \
-            --last 2m --info --debug --signpost --style ndjson \
-            --predicate "processIdentifier == $process_id AND subsystem == \"$bundle_id\" AND category == \"MapPerformance\" AND signpostName == \"Bounded Map Coverage Complete\"" \
-            > "$log_file" 2>/dev/null
-        if rg -q '"signpostName":"Bounded Map Coverage Complete"' "$log_file"; then
+        if rg -q "\"processID\":$process_id" "$log_file" &&
+            rg -q '"signpostName":"Bounded Map Coverage Complete"' "$log_file" &&
+            rg -q '"signpostName":"Map Coverage Session".*"signpostType":"end"|"signpostType":"end".*"signpostName":"Map Coverage Session"' "$log_file"; then
             completed=1
             break
         fi
@@ -81,12 +96,12 @@ capture_run() {
         return 1
     fi
 
-    xcrun simctl spawn "$device_udid" log show \
-        --last 2m --info --debug --signpost --style ndjson \
-        --predicate "processIdentifier == $process_id AND subsystem == \"$bundle_id\" AND category == \"MapPerformance\" AND (signpostName == \"App Launch Started\" OR signpostName == \"Initial Nearby Results Ready\" OR signpostName == \"Map Presentation Started\" OR signpostName == \"Map Interactive\" OR signpostName == \"First Map Markers\" OR signpostName == \"Close-in Coverage Complete\" OR signpostName == \"Selected Radius Coverage Complete\" OR signpostName == \"Bounded Map Coverage Complete\" OR signpostName == \"Map Coverage Session\" OR signpostName == \"Map Source Request\")" \
-        > "$log_file" 2>/dev/null
+    kill "$stream_pid" >/dev/null 2>&1 || true
+    wait "$stream_pid" >/dev/null 2>&1 || true
+    stream_pid=""
 
-    xcrun swift "$summarizer" "$radius" "$cache_state" "$run_number" < "$log_file" >> "$output_csv"
+    rg "\"processID\":$process_id" "$log_file" |
+        xcrun swift "$summarizer" "$radius" "$cache_state" "$run_number" >> "$output_csv"
     echo "Recorded $cache_state run $run_number."
 }
 
