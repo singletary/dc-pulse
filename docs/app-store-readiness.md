@@ -25,6 +25,8 @@ The copy-ready listing, review notes, privacy recommendation, and screenshot seq
 
 Run `scripts/audit-release-assets.sh` before selecting a candidate. It verifies the production icon, both screenshot-size sets, source privacy manifest, offline About attribution/disclosure, and live marketing/privacy/support pages. Run `scripts/audit-live-arcgis-schemas.sh` separately for the three public-data contracts. These checks do not create an archive, upload a build, or mutate App Store Connect.
 
+Run `scripts/audit-app-store-listing.swift` after changing product-page or review copy. It enforces Apple's field limits, secure first-party URLs, required privacy/independence statements, and placeholder removal. Screenshot auditing also requires the exact ordered filenames, PNG encoding, RGB color space, expected dimensions, and no alpha channel.
+
 After creating an archive, run `scripts/audit-release-archive.sh <archive-path> <build-number>`. It verifies the archived version/build, bundle identity, platform and iPhone family, permission copy, encryption declaration, privacy manifest, entitlements, and code signature. A development-signed Organizer archive is reported explicitly; the App Store export must re-sign it, and the exported product/privacy report still require review at the distribution checkpoint.
 
 ## Privacy behavior and draft disclosure

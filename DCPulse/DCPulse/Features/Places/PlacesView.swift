@@ -18,6 +18,7 @@ struct PlacesView: View {
     @State private var showingAddressSearch = false
     @State private var showingManualHome = false
     @State private var showingFollowSearch = false
+    @State private var showingRemoveHomeConfirmation = false
     var body: some View {
         List {
             Section("Current search area") {
@@ -59,6 +60,12 @@ struct PlacesView: View {
                     Button { showingManualHome = true } label: {
                         Label("Change Home Address", systemImage: "pencil")
                     }
+                    Button(role: .destructive) {
+                        showingRemoveHomeConfirmation = true
+                    } label: {
+                        Label("Remove Home", systemImage: "trash")
+                    }
+                    .accessibilityIdentifier("places.home.remove")
                     Toggle("Auto-watch nearby items", isOn: autoWatchBinding)
                     if autoWatchSettings.isEnabled {
                         Picker("Auto-watch distance", selection: autoWatchDistanceBinding) {
@@ -226,6 +233,17 @@ struct PlacesView: View {
         .sheet(isPresented: $showingAddressSearch) { AddressSearchView() }
         .sheet(isPresented: $showingFollowSearch) { AddressSearchView(mode: .follow) }
         .sheet(isPresented: $showingManualHome) { HomeAddressEntryView() }
+        .confirmationDialog(
+            "Remove Home?",
+            isPresented: $showingRemoveHomeConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Remove Home", role: .destructive) { removeHome() }
+                .accessibilityIdentifier("places.home.remove.confirm")
+            Button("Cancel", role: .cancel) { }
+        } message: {
+            Text("This removes the saved address and turns off Home auto-watch. Existing watched items remain available.")
+        }
         .task { await notificationService.refreshAuthorizationState() }
     }
 
@@ -251,6 +269,14 @@ struct PlacesView: View {
     private func restore(_ watched: WatchedPulseItem) {
         watched.restore()
         try? modelContext.save()
+    }
+
+    private func removeHome() {
+        HomeRemovalCoordinator.remove(
+            homeLocation: homeLocation,
+            autoWatchSettings: autoWatchSettings,
+            notificationService: notificationService
+        )
     }
 
     private func load(_ place: FollowedPlace) {

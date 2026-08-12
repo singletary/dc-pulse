@@ -46,7 +46,7 @@ This document is the canonical copy-ready metadata package for the first public 
 >
 > BUILT WITH PRIVACY IN MIND
 >
-> DC Pulse has no account system, advertising, or developer analytics. Saved places, watches, preferences, cached results, and the notification inbox remain on your device. Photo suggestions are generated on-device. Location access is optional—you can browse by ward or search around a DC address instead.
+> DC Pulse has no account system, advertising, or developer analytics. Saved places, watches, preferences, cached results, and the notification inbox remain on your device. You can remove the saved Home address from Places, and deleting the app removes the remaining local data. Photo suggestions are generated on-device. Location access is optional—you can browse by ward or search around a DC address instead.
 >
 > DC Pulse is an independent application and is not an official application of the Government of the District of Columbia. Public-record availability, accuracy, categorization, geocoding, and update timing depend on the source agencies. DC Pulse does not create, manage, resolve, approve, or verify government requests or permits.
 
@@ -122,6 +122,8 @@ This product-page disclosure is separate from `PrivacyInfo.xcprivacy`, which cor
 > Restaurant Health is data-gated. The current generic DC Health destinations are not represented as nearby inspection integration. Before advertising this feature, DC Pulse must either provide a useful location-centered map backed by an approved source or remove the placeholder destinations from the public release.
 >
 > DC Pulse is not affiliated with or endorsed by the Government of the District of Columbia. Source attribution and limitations are visible in the app and at https://dcpulseapp.com/#data.
+>
+> The About screen shows the installed version/build, an offline privacy summary, public-data attribution, the independent-app disclosure, and links to support and the full privacy policy.
 
 App Review contact first/last name, telephone number, and account email must be entered privately by the account holder. Use a monitored private address and reachable phone number for Apple's review contact fields; do not commit them to the repository.
 

@@ -43,9 +43,11 @@ Build 13 adds tolerant saved-Home address matching, an explicit Saved confirmati
 - Open Map from Near You and confirm compatible records appear without a redundant initial fetch. Change location, address, ward, radius, time range, and filters quickly; stale-area results must not replace the latest selection.
 - Confirm Map progress advances through meaningful work. Test Reset, partial-source recovery details, Retry, relaunch, and offline recovery; useful cached markers should remain visible when one public source fails.
 - Save the current location as Home. Confirm the Home icon appears, unfinished features stay hidden, and insight emoji and ↑/↓ trends match their request types.
+- In Places, remove Home and confirm the address disappears, Home auto-watch turns off, existing watched items remain, and Home can be added again.
 - Open Item Details. Confirm fields have no distracting copy icons but still copy by touch-and-hold, text selection, VoiceOver actions, and Copy All.
 - Test Home auto-watch at 0.1 and 0.25 mile. “New near Home” inbox and system alerts should only appear for items within 0.1 mile after a refresh.
 - Check followed places, watches, archive/restore, denied or approximate location, largest text, VoiceOver, Reduce Motion, and Light/Dark Mode.
+- Open About and confirm the installed version/build, privacy summary, public-data attribution, independent-app disclosure, and secure support/privacy links.
 
 **Feedback contact**
 

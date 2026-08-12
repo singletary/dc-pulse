@@ -25,6 +25,10 @@ enum AboutContent {
 
     static let dataAttribution = "DC Pulse uses public records published by DC 311, the DC Department of Buildings, the District Department of Transportation, and DC Open Data. Availability, accuracy, categorization, geocoding, and update timing remain the responsibility of the source agencies."
 
+    static let privacySummary = "DC Pulse has no accounts, advertising, or developer analytics. Home, followed places, watched items, preferences, cached results, and notifications stay on this device. Removing Home deletes its saved address; deleting the app removes the remaining local data."
+
+    static let locationDisclosure = "When you browse nearby records, the selected search coordinate is sent directly to DC government ArcGIS services. DC Pulse does not operate an intermediary server or attach an account or device identifier. Photo suggestions run on-device, and DC Pulse does not upload the selected photo."
+
     static let license = """
     MIT License
 

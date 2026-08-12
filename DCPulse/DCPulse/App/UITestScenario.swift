@@ -10,7 +10,6 @@ enum UITestScenario {
         case watchRestoration = "watch-restoration"
         case followedPlaceNavigation = "followed-place-navigation"
         case savedHomeConfirmation = "saved-home-confirmation"
-        case clearedHome = "cleared-home"
     }
 
     static func prepareIfRequested(
@@ -34,8 +33,6 @@ enum UITestScenario {
                 address: "1600 Pennsylvania Avenue NW, Washington, DC",
                 coordinate: coordinate
             )
-        case .clearedHome:
-            homeLocation.remove()
         }
     }
 
