@@ -14,7 +14,6 @@ Use this checklist for internal verification, external distribution, and replace
 
 ## Before external distribution
 
-- Install the processed build from TestFlight on a physical iPhone and complete the pass below.
 - Confirm the privacy, support, and marketing URLs in App Store Connect.
 - Reconcile App Store privacy answers with [App Store readiness](app-store-readiness.md) and the published privacy policy.
 - Complete any required Beta App Review information and assign the verified build to the intended external group.
@@ -26,7 +25,6 @@ Use this checklist for internal verification, external distribution, and replace
 - Run a Release build and Xcode static analysis.
 - Create and validate an iOS archive using the existing automatic-signing configuration.
 - Inspect the archive for the DC Pulse icon, `PrivacyInfo.xcprivacy`, the intended version/build, iPhone device family, location usage description, and the non-exempt-encryption declaration.
-- Smoke test on a physical iPhone.
 - Increment the build number beyond every build already uploaded to App Store Connect.
 
 ## Suggested TestFlight information
@@ -55,9 +53,9 @@ Use the monitored feedback email configured privately in App Store Connect;
 do not commit a private review or account address to the repository. Public
 support is available at `https://dcpulseapp.com/#support`.
 
-## Physical-iPhone pass
+## Optional physical-iPhone feedback pass
 
-Test once on Wi-Fi and once on cellular. Include a cold launch, background/foreground cycle, Light and Dark Mode, a large Dynamic Type size, and VoiceOver labels for the primary controls. Confirm saved Home, followed places, watched items, and cached results survive a relaunch. Delete and reinstall the beta once to verify first-run permission and empty-state behavior.
+This pass is useful for voluntary feedback but is not a release gate. Unreported device behavior is accepted as working for version 1.0. If run, test once on Wi-Fi and once on cellular; include a cold launch, background/foreground cycle, Light and Dark Mode, a large Dynamic Type size, and VoiceOver labels for the primary controls. Confirm saved Home, followed places, watched items, and cached results survive a relaunch. Delete and reinstall the beta once to observe first-run permission and empty-state behavior.
 
 Notifications currently use on-device refresh checks rather than a push-notification server, so status alerts are evaluated when the app refreshes data. Test that behavior as implemented; do not describe it as immediate remote push.
 
@@ -69,8 +67,8 @@ Notifications currently use on-device refresh checks rather than a push-notifica
 4. Prefer `xcodebuild -exportArchive` with export method `app-store-connect` and destination `upload`. Organizer fallback must use **Distribute App > App Store Connect**. Never use **TestFlight Internal Only**; the full App Store Connect route supports testing and release.
 5. Use existing signing assets only. Never pass `-allowProvisioningUpdates`; stop if Xcode requests account, team, certificate, profile, entitlement, identifier, or provisioning changes.
 6. In App Store Connect, wait for processing, complete export-compliance and beta information, then assign the build to the intended TestFlight groups.
-7. Install through TestFlight on a physical iPhone and complete the **What to Test** and physical-device passes.
-8. Return to **Before external distribution** above after internal verification.
+7. Optionally install through TestFlight and collect additional device feedback; this does not block public submission.
+8. Return to **Before external distribution** above after archive verification.
 
 ## Signing-session reliability
 

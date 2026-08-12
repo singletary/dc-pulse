@@ -15,10 +15,10 @@ This is the operational readiness checklist for TestFlight and App Review. Curre
 
 Signing, capabilities, entitlements, bundle identifiers, and Apple-account configuration require explicit approval before changes.
 
-## External-beta gates
+## Optional external-beta feedback
 
-- Complete the internal-verification and external-distribution sequence in [release status](release-status.md), then verify location recovery, map coverage/loading, coherent status-scoped Near You totals, expanded category summary, alert preferences, watch archival, copy actions, distinct Photos/Camera behavior, followed-place navigation, and lifecycle-history migration with external testers.
-- Monitor the external beta for correctness, performance, crash, navigation, accessibility, and public-data reliability feedback before public App Store review.
+- External testing may provide additional feedback on location recovery, map coverage/loading, coherent status-scoped Near You totals, expanded category summary, alert preferences, watch archival, copy actions, Photos/Camera behavior, followed-place navigation, and lifecycle-history migration, but it is not required before public App Store review.
+- Triage any correctness, performance, crash, navigation, accessibility, or public-data reliability issue that is actually reported.
 - Keep restaurant inspection language data-gated until a nearby report map is backed by a dependable, reviewed source.
 
 The copy-ready listing, review notes, privacy recommendation, and screenshot sequence are maintained in [App Store listing](app-store-listing.md); reproducible 6.9- and 6.5-inch assets live in `marketing/app-store`.
@@ -70,7 +70,9 @@ Generate and review the archive privacy report for every replacement upload and 
 
 The privacy policy should explain location use, direct DC ArcGIS requests, on-device Home/follow/watch storage, retention controls, notification behavior, and how deleting the app removes local data.
 
-## Physical-device quality gates
+## Optional physical-device observations
+
+The account owner accepts unreported device behavior as working for version 1.0. These checks can still produce useful follow-up feedback, but none blocks archive selection or public App Review unless a specific defect is reported.
 
 - Location: allow, deny, approximate location, out-of-DC location, and Settings recovery.
 - Notifications: allow, deny, manual watched-item check, foreground banner, and notification tap routing.

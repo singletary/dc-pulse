@@ -146,4 +146,4 @@ Simulator’s iPhone 17 Pro window, with large storefront-readable headlines.
 - Complete [App Store readiness](app-store-readiness.md) and the current gates in [release status](release-status.md) before submission.
 - Keep restaurant inspection language data-gated until useful nearby results are backed by an approved source.
 - Confirm the monitored support form, complete the age-rating and App Privacy questionnaires, enter private review contact details, finish export compliance, select the internally verified release build, and choose manual release.
-- Do not submit for public App Review until the external TestFlight pass and physical-device gates are stable.
+- Submit only after the non-device release gates in [Release status](release-status.md) are complete. External TestFlight and physical-device passes are optional; a specifically reported defect must still be triaged.

@@ -19,17 +19,19 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 - Release asset and privacy-manifest audit passed; the live DC 311, Building Permit, and DDOT ArcGIS schemas remain queryable and satisfy their adapter contracts.
 - Release build and static analysis passed on the iPhone Simulator. The complete unit-test target and all 17 UI tests passed, including Map controls, largest accessibility text, focused VoiceOver metadata, Light/Dark Mode, and portrait/landscape launch coverage.
 - Development-signing preflight passed without changing the keychain or project signing configuration. Build 11 archived successfully as `DC Pulse 2026-08-12 09.08.17.xcarchive`, and Xcode's store validation completed.
-- This is local verification only. Build 11 was not uploaded, App Store Connect metadata was not changed, and the physical-device and external-beta gates below remain open.
+- This is local verification only. Build 11 was not uploaded and App Store Connect metadata was not changed.
 - The next replacement candidate is **build 13** so it cannot collide with completed build 12. The current code passed 222 simulator test cases with zero failures, including all 18 UI tests, plus Release analysis and Xcode archive/store validation. The matching archive is `DC Pulse 2026-08-12, 9.43 AM.xcarchive`; it was not uploaded.
 - The archive metadata, privacy manifest, entitlements, and embedded version/build checks pass, but local signature verification reports `CSSMERR_TP_NOT_TRUSTED` and `security find-identity` currently reports no valid code-signing identities. Treat signing trust as a manual distribution blocker; no keychain, certificate, provisioning, or project-signing settings were changed.
 
 ## Immediate gate
 
 1. Continue release engineering without treating App Store Connect availability as a prerequisite.
-2. At the next distribution checkpoint, choose build 12 or a later verified replacement and install it on a physical iPhone.
-3. Assign the selected candidate to the intended external testing group after any required Beta App Review approval.
-4. Run the focused external soak covering correctness, performance, migration, navigation, accessibility, location behavior, Map density, watched items, alerts, photo input, and official handoffs.
-5. Triage external findings before selecting a build for public App Review.
+2. Resolve the non-device distribution gates, including signing trust, archive export, App Store metadata, privacy answers, export compliance, and build selection.
+3. Use build 12 or a later verified replacement; any TestFlight assignment or external soak is optional and does not block public App Review.
+4. Triage defects already reported by the owner and any new defects that are voluntarily reported before submission.
+5. Select the release build and submit it for manual public release.
+
+Per the account owner's August 12 release decision, physical-iPhone, cellular, Camera/Photos, notification, handoff, and other on-device validation are not release blockers. Behavior without a reported defect is accepted as working for version 1.0; a specific reported defect reopens only the affected behavior.
 
 Any replacement for build 12 must use build 13 or higher. Signing, capabilities, entitlements, bundle identifiers, certificates, provisioning, and Apple-account configuration remain manually controlled and must not be changed without explicit approval.
 
