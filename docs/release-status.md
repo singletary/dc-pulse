@@ -24,7 +24,7 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 - The archive metadata, privacy manifest, entitlements, and embedded version/build checks pass, but local signature verification reports `CSSMERR_TP_NOT_TRUSTED` and `security find-identity` currently reports no valid code-signing identities. Treat signing trust as a manual distribution blocker; no keychain, certificate, provisioning, or project-signing settings were changed.
 - The version 1.0 submission packet now locks replacement candidate build 13 and prepares the current age-rating, App Privacy, export-compliance, review, category/territory, and manual-release answers. Automated checks match them to the Xcode project, privacy manifest, and listing; entering private contact details and saving/publishing these answers in App Store Connect remain account-owner actions.
 - Map release diagnostics now distinguish source timeouts from other failures, expose privacy-safe cache and request lifecycle outcomes, prove selected-radius Near You reuse without suppressing explicit/context-changed fetches, and attribute captured performance time across transport, decoding, mapping, merge, cache, and annotation phases. The current code passes 224 simulator test cases with zero failures, including all 18 UI tests.
-- Notification refresh foundations now coalesce triggers, batch source identifiers, refresh a bounded recent Home region, centralize lifecycle-event filtering, and disclose disabled/restricted refresh recovery in Places. The current code passes all 214 unit tests and all 18 UI tests, and the Release simulator build succeeds. Background task registration and Background Modes remain disabled pending explicit approval.
+- Notification refresh foundations now coalesce triggers, batch source identifiers, refresh a bounded recent Home region, centralize lifecycle-event filtering, disclose disabled/restricted refresh recovery in Places, and provide an injectable scheduler with expiration-safe completion and persisted retry/backoff. The current code passes all 220 unit tests and all 18 UI tests, and the Release simulator build succeeds. Live background registration and Background Modes remain disabled pending explicit approval.
 
 ## Immediate gate
 
@@ -40,6 +40,6 @@ Any replacement for build 12 must use build 13 or higher. Signing, capabilities,
 
 ## Capability gate
 
-Background App Refresh remains planned. `BGTaskScheduler` registration and Background Modes/background fetch require explicit approval before implementation.
+The injectable scheduler, system adapter, expiration handling, completion semantics, and persisted retry/backoff are implemented and locally testable. Adding the permitted task identifier, wiring live launch registration, and enabling Background Modes/background fetch require explicit approval.
 
 For active engineering priorities, see the [ranked roadmap](roadmap.md). For completed delivery history, see [release history](release-history.md). For distribution steps, see the [TestFlight checklist](testflight-release.md).

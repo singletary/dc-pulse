@@ -95,14 +95,18 @@ This remains the highest-priority product-development track after TestFlight sta
 
 ## 5. Opportunistic background notifications — high, capability-gated
 
-- Add an injectable background-refresh scheduler, register and reschedule app-refresh work, handle expiration/cancellation, report success accurately, and apply retry/backoff.
+- [x] Add an injectable background-refresh scheduling boundary and a system `BGTaskScheduler` adapter without activating protected capabilities.
+- [x] Add deterministic registration and rescheduling orchestration that schedules only after registration succeeds.
+- [x] Cancel expired work and complete the system task exactly once even when cancellation races normal completion.
+- [x] Report task success only when refresh work explicitly succeeds; thrown, failed, cancelled, and expired work reports failure.
+- [x] Persist consecutive failures and apply bounded exponential retry/backoff, resetting to the normal interval after success.
 - [x] Coalesce launch, foreground, manual, and future background refresh triggers through one persisted refresh gate to prevent duplicate checks and alerts.
 - [x] Add source-specific identifier refresh and bounded batching for 311, Building Permits, and DDOT permits.
 - [x] Refresh Home auto-watch with an eight-day, distance-scoped, page- and item-bounded plan; deduplicate returned records and existing event keys.
 - [x] Preserve the distinction between normalized lifecycle changes and silent age-derived New-to-Active presentation changes through one shared event policy used by watch refresh, persistence, and observations.
 - [x] Add recovery UI when notifications or Background App Refresh are disabled or restricted; foreground/manual checks remain available.
 - Test allowed, denied, offline, low-power, expired, and terminated-app behavior on physical iPhones.
-- Obtain explicit approval before enabling Background Modes/background fetch. Defer server polling and APNs until product use demonstrates the need.
+- Obtain explicit approval before adding the permitted task identifier, wiring live registration, or enabling Background Modes/background fetch. Defer server polling and APNs until product use demonstrates the need.
 
 ## 6. Item-detail depth and civic actions — medium
 
