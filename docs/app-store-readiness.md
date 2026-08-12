@@ -25,6 +25,8 @@ The copy-ready listing, review notes, privacy recommendation, and screenshot seq
 
 Run `scripts/audit-release-assets.sh` before selecting a candidate. It verifies the production icon, both screenshot-size sets, source privacy manifest, offline About attribution/disclosure, and live marketing/privacy/support pages. Run `scripts/audit-live-arcgis-schemas.sh` separately for the three public-data contracts. These checks do not create an archive, upload a build, or mutate App Store Connect.
 
+After creating an archive, run `scripts/audit-release-archive.sh <archive-path> <build-number>`. It verifies the archived version/build, bundle identity, platform and iPhone family, permission copy, encryption declaration, privacy manifest, entitlements, and code signature. A development-signed Organizer archive is reported explicitly; the App Store export must re-sign it, and the exported product/privacy report still require review at the distribution checkpoint.
+
 ## Privacy behavior and draft disclosure
 
 DC Pulse does not use tracking or advertising and does not operate a backend. Home, followed places, watched items, preferences, cached results, and normalized trend observations remain in the app's on-device storage. Map cache payloads may contain the searched coordinate and returned public records; they use iOS file protection, remain bounded by age/count/size, and are removed when iOS purges caches or the app is deleted.

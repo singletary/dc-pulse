@@ -159,6 +159,34 @@ final class DCPulseUITests: XCTestCase {
     }
 
     @MainActor
+    func testSavedHomeConfirmationAtLargestAccessibilityTextAndRemoval() throws {
+        let app = XCUIApplication()
+        app.launchEnvironment["DCPULSE_UI_TEST_SCENARIO"] = "saved-home-confirmation"
+        app.launchArguments += [
+            "-UIPreferredContentSizeCategoryName",
+            "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"
+        ]
+        app.launch()
+
+        let savedHome = app.descendants(matching: .any)["pulse.home.saved"]
+        scrollToElement(savedHome, in: app)
+        XCTAssertEqual(
+            savedHome.label,
+            "Saved as Home, 1600 Pennsylvania Avenue NW, Washington, DC"
+        )
+        XCTAssertGreaterThanOrEqual(savedHome.frame.height, 44)
+
+        app.terminate()
+        app.launchArguments = []
+        app.launchEnvironment["DCPULSE_UI_TEST_SCENARIO"] = "cleared-home"
+        app.launch()
+        XCTAssertTrue(app.navigationBars["Near You"].waitForExistence(timeout: 10))
+        let saveHome = app.buttons["pulse.home.save"]
+        scrollToElement(saveHome, in: app)
+        XCTAssertFalse(app.descendants(matching: .any)["pulse.home.saved"].exists)
+    }
+
+    @MainActor
     func testNearYouVoiceOverLabelsAndDescriptions() throws {
         let app = XCUIApplication()
         app.launch()

@@ -35,9 +35,9 @@ Use this checklist for internal verification, external distribution, and replace
 
 DC Pulse makes it easier to see recent DC 311 requests and public permit activity near you, around an address, or in a selected ward. Explore the map, filter nearby records, follow places, save a home location, watch individual items, and review local request trends.
 
-**What to test**
+**What to test for the next replacement candidate**
 
-Build 10 hardens the Map and Near You work from Builds 8 and 9. It adds clearer progressive Map loading and recovery, avoids repeated compatible Near You requests when opening Map, expands deterministic reliability and accessibility coverage, and keeps Restaurant Health safely hidden unless a reviewed live source becomes available. These changes do not expand data collection.
+Build 13 adds tolerant saved-Home address matching, an explicit Saved confirmation, clearer progressive Map loading and recovery, stable warning/retry behavior, and expanded deterministic reliability and accessibility coverage. Restaurant Health remains safely hidden unless a reviewed live source becomes available. These changes do not expand data collection.
 
 - Check Near You’s totals, noteworthy items, and four insight rows. Select New, Active, and Resolved; confirm the rows update, and tap the selected status again to show all.
 - Open Map from Near You and confirm compatible records appear without a redundant initial fetch. Change location, address, ward, radius, time range, and filters quickly; stale-area results must not replace the latest selection.

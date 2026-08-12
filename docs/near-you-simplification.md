@@ -225,6 +225,15 @@ The final design must:
 - include deterministic presentation coverage for saved, unsaved, save-failed,
   and removal states.
 
+## August 12, 2026 saved-Home implementation
+
+The At Home row now pairs its address with a compact check-and-**Saved**
+treatment. At accessibility Dynamic Type sizes the badge moves below the full,
+multiline address instead of compressing it. The visual fragments combine into
+one **Saved as Home, [address]** accessibility element, and the confirmation is
+absent whenever persistence fails or Home is removed. Focused store and UI
+tests cover saved, simulated save-failed, removed, and largest-text states.
+
 ## Validation plan
 
 Before implementation is treated as complete, run five moderated or dogfood task passes in loaded, loading, partial, no-Home, and accessibility-size states:

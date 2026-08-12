@@ -50,7 +50,10 @@ struct AppRootView: View {
         .environment(watchRefreshStatus)
         .task {
 #if DEBUG
-            UITestScenario.prepareIfRequested(in: modelContext)
+            UITestScenario.prepareIfRequested(
+                in: modelContext,
+                homeLocation: homeLocation
+            )
 #endif
             maintainPulseHistory()
             await notificationService.refreshAuthorizationState()

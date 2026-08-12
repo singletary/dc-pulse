@@ -7,12 +7,12 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 ## Distribution
 
 - Marketing version: **1.0**
-- External TestFlight: **build 6**
-- Internal TestFlight: **build 7**
-- Latest App Store Connect upload: **build 10**, uploaded through the full testing-and-release route on July 30, 2026
-- Build 10 release candidate: **uploaded; App Store Connect processing**
+- Current build under test: **build 12**, confirmed by the account owner
+- Tester-group assignment: verify only at the next distribution checkpoint; the Build Uploads screen does not establish group membership
+- Latest App Store Connect upload: **build 12**, uploaded July 30, 2026 at 4:34 PM
+- Build 12 upload status: **Complete**
 - Public App Store: **not submitted for review**
-- August 12 verification note: App Store Connect could not be rechecked because the available browser session was not authenticated. Build 10 processing, internal physical-iPhone installation, external-group assignment, and external soak therefore remain unverified and open; no App Store Connect state was changed.
+- August 12 correction: the account owner's App Store Connect Build Uploads capture confirms builds 10, 11, and 12 all completed processing. Tester-group assignment and the external soak are separate distribution checks; they do not block ongoing engineering work.
 
 ## August 12 local candidate verification
 
@@ -20,16 +20,17 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 - Release build and static analysis passed on the iPhone Simulator. The complete unit-test target and all 17 UI tests passed, including Map controls, largest accessibility text, focused VoiceOver metadata, Light/Dark Mode, and portrait/landscape launch coverage.
 - Development-signing preflight passed without changing the keychain or project signing configuration. Build 11 archived successfully as `DC Pulse 2026-08-12 09.08.17.xcarchive`, and Xcode's store validation completed.
 - This is local verification only. Build 11 was not uploaded, App Store Connect metadata was not changed, and the physical-device and external-beta gates below remain open.
+- The next replacement candidate is **build 13** so it cannot collide with completed build 12. Build 13 passed all 206 unit tests and all 18 UI tests, Release build and analysis, signing preflight, Xcode archive/store validation, and the archive metadata/privacy/signature audit. It was not uploaded.
 
 ## Immediate gate
 
-1. Wait for build 10 to finish App Store Connect processing.
-2. Install build 10 on a physical iPhone and complete the internal verification pass.
-3. Assign build 10 to the intended external testing group after any required Beta App Review approval.
+1. Continue release engineering without treating App Store Connect availability as a prerequisite.
+2. At the next distribution checkpoint, choose build 12 or a later verified replacement and install it on a physical iPhone.
+3. Assign the selected candidate to the intended external testing group after any required Beta App Review approval.
 4. Run the focused external soak covering correctness, performance, migration, navigation, accessibility, location behavior, Map density, watched items, alerts, photo input, and official handoffs.
 5. Triage external findings before selecting a build for public App Review.
 
-Any replacement for build 10 must use a higher build number. Signing, capabilities, entitlements, bundle identifiers, certificates, provisioning, and Apple-account configuration remain manually controlled and must not be changed without explicit approval.
+Any replacement for build 12 must use build 13 or higher. Signing, capabilities, entitlements, bundle identifiers, certificates, provisioning, and Apple-account configuration remain manually controlled and must not be changed without explicit approval.
 
 ## Capability gate
 

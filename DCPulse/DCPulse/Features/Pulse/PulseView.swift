@@ -150,7 +150,23 @@ struct PulseView: View {
 
             Section("At Home") {
                 if let address = homeLocation.address {
-                    Label(address, systemImage: "house.fill").font(.subheadline)
+                    Group {
+                        if dynamicTypeSize.isAccessibilitySize {
+                            VStack(alignment: .leading, spacing: 6) {
+                                savedHomeAddress(address)
+                                savedHomeBadge
+                            }
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                savedHomeAddress(address)
+                                Spacer(minLength: 0)
+                                savedHomeBadge
+                            }
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Saved as Home, \(address)")
+                    .accessibilityIdentifier("pulse.home.saved")
                     if homeRequests.isEmpty {
                         ContentUnavailableView("Nothing at home right now", systemImage: "checkmark.circle",
                                                description: Text("No matching requests are in the current results."))
@@ -165,6 +181,7 @@ struct PulseView: View {
                             .lineLimit(nil)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    .accessibilityIdentifier("pulse.home.save")
                     Text("Track requests reported at your address.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -209,6 +226,21 @@ struct PulseView: View {
 
     private var unreadNotificationCount: Int {
         inAppNotifications.lazy.filter(\.isUnread).count
+    }
+
+    private func savedHomeAddress(_ address: String) -> some View {
+        Label(address, systemImage: "house.fill")
+            .font(.subheadline)
+            .lineLimit(nil)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var savedHomeBadge: some View {
+        Label("Saved", systemImage: "checkmark.circle.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 
     private var notificationAccessibilityLabel: String {
