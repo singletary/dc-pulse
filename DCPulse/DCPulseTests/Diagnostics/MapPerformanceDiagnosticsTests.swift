@@ -138,6 +138,36 @@ struct MapPerformanceDiagnosticsTests {
         #expect(snapshot.contexts.allSatisfy { !$0.contains("-77.0369") })
         #expect(snapshot.contexts.allSatisfy { !$0.contains("Private saved place") })
     }
+
+    @Test func cacheHitAndMissAreVisibleWithoutRecordingSearchContext() async throws {
+        let item = try #require(SampleData.items.first)
+        let cache = TransientMapCacheStore()
+        let now = Date(timeIntervalSince1970: 2_000_000_000)
+        let missDiagnostics = RecordingMapPerformanceDiagnostics()
+        let writer = PulseDataStore(
+            repository: BaselineStubRepository(item: item),
+            mapCacheStore: cache,
+            now: { now },
+            mapPerformanceDiagnostics: missDiagnostics
+        )
+
+        await writer.load()
+        #expect(missDiagnostics.snapshot.milestones.contains(.cacheMiss))
+
+        let hitDiagnostics = RecordingMapPerformanceDiagnostics()
+        let reader = PulseDataStore(
+            repository: FailingBaselineRepository(),
+            mapCacheStore: cache,
+            now: { now.addingTimeInterval(60) },
+            mapPerformanceDiagnostics: hitDiagnostics
+        )
+        await reader.load()
+
+        let snapshot = hitDiagnostics.snapshot
+        #expect(snapshot.milestones.contains(.cacheHit))
+        #expect(reader.items == [item])
+        #expect(snapshot.contexts.allSatisfy { !$0.contains("38.") && !$0.contains("-77.") })
+    }
 }
 
 private struct BaselineStubRepository: PulseRepositoryProtocol {

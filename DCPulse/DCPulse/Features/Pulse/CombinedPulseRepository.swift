@@ -70,10 +70,12 @@ struct CombinedPulseRepository: PulseRepositoryProtocol, Sendable {
                         return SourceResult(page: nil, warning: nil, wasCancelled: true)
                     } catch SourceFetchError.timedOut {
                         diagnostics.end(interval, outcome: .timedOut, itemCount: 0)
-                        return SourceResult(page: nil, warning: "\(source.name) records are temporarily unavailable.")
+                        diagnostics.milestone(.sourceTimedOut, context: context, itemCount: 0)
+                        return SourceResult(page: nil, warning: "\(source.name) took too long to respond. Retry to check it again.")
                     } catch {
                         diagnostics.end(interval, outcome: .failed, itemCount: 0)
-                        return SourceResult(page: nil, warning: "\(source.name) records are temporarily unavailable.")
+                        diagnostics.milestone(.sourceFailed, context: context, itemCount: 0)
+                        return SourceResult(page: nil, warning: "\(source.name) could not respond. Retry to check it again.")
                     }
                 }
             }

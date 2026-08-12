@@ -413,6 +413,29 @@ struct PulseDataStoreTests {
         #expect(store.items == [item])
     }
 
+    @Test func mapReusesCompatibleRequestButExplicitRefreshAndContextChangeFetchAgain() async throws {
+        let item = try #require(SampleData.items.first)
+        let secondCoordinate = try #require(PulseItem.Coordinate(latitude: 38.93, longitude: -77.07))
+        let page = PulsePage(items: [item], nextOffset: 1, hasMore: false)
+        let repository = StubPulseRepository(results: Array(repeating: .success(page), count: 4))
+        let store = PulseDataStore(repository: repository)
+
+        await store.load(coordinate: SampleData.center)
+        await store.prepareMapResults()
+
+        #expect(repository.radiusRequests == [0.5, 0.25])
+        #expect(repository.offsetRequests == [0, 0])
+        #expect(repository.coordinateRequests == [SampleData.center, SampleData.center])
+
+        await store.load(coordinate: SampleData.center, force: true)
+        await store.load(coordinate: secondCoordinate, placeName: "Different context")
+
+        #expect(repository.radiusRequests == [0.5, 0.25, 0.5, 0.5])
+        #expect(repository.coordinateRequests == [
+            SampleData.center, SampleData.center, SampleData.center, secondCoordinate
+        ])
+    }
+
     @Test func mapWaitsForAnInFlightNearYouPageBeforePlanningCoverage() async throws {
         let item = try #require(SampleData.items.first)
         let repository = DelayedInitialRepository(item: item)
@@ -983,6 +1006,7 @@ private final class StubPulseRepository: PulseRepositoryProtocol, @unchecked Sen
     private(set) var offsetRequests: [Int] = []
     private(set) var limitRequests: [Int] = []
     private(set) var daysRequests: [Int] = []
+    private(set) var coordinateRequests: [PulseItem.Coordinate] = []
 
     init(results: [Result<PulsePage, Error>]) { self.results = results }
 
@@ -993,6 +1017,7 @@ private final class StubPulseRepository: PulseRepositoryProtocol, @unchecked Sen
         offset: Int,
         limit: Int
     ) async throws -> PulsePage {
+        coordinateRequests.append(coordinate)
         radiusRequests.append(radiusMiles)
         daysRequests.append(days)
         offsetRequests.append(offset)

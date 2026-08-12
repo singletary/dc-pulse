@@ -28,6 +28,10 @@ enum MapPerformanceMilestone: String, CaseIterable, Sendable {
     case clusteringStable
     case refreshFailure
     case coverageFailure
+    case cacheHit
+    case cacheMiss
+    case sourceTimedOut
+    case sourceFailed
 }
 
 enum MapPerformanceOutcome: String, Sendable {
@@ -224,6 +228,14 @@ struct MapPerformanceDiagnostics: MapPerformanceDiagnosticsProtocol, Sendable {
             signposter.emitEvent("Refresh Failure", "\(metadata, privacy: .public) retained=\(itemCount)")
         case .coverageFailure:
             signposter.emitEvent("Map Coverage Failure", "\(metadata, privacy: .public) retained=\(itemCount)")
+        case .cacheHit:
+            signposter.emitEvent("Map Cache Hit", "\(metadata, privacy: .public) count=\(itemCount)")
+        case .cacheMiss:
+            signposter.emitEvent("Map Cache Miss", "\(metadata, privacy: .public) count=\(itemCount)")
+        case .sourceTimedOut:
+            signposter.emitEvent("Map Source Timed Out", "\(metadata, privacy: .public) retained=\(itemCount)")
+        case .sourceFailed:
+            signposter.emitEvent("Map Source Failed", "\(metadata, privacy: .public) retained=\(itemCount)")
         }
     }
 }

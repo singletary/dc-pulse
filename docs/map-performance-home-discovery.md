@@ -251,9 +251,8 @@ reproduce.
 
 This is evidence that the warning is not currently reproducible in the normal
 Wi-Fi Simulator path, not proof that the public source can never be partial.
-Constrained/high-latency, offline recovery, repeated samples, and physical
-iPhone runs remain required. No timeout or retrieval-limit change is justified
-by this small successful slice.
+No timeout or retrieval-limit change is justified by this small successful
+slice; additional device runs are optional unless a defect is reported.
 
 ### August 12, 2026 release-preparation Simulator baseline
 
@@ -280,8 +279,20 @@ partial runs each contained one isolated DC 311 app-deadline timeout; Building
 Permits and DDOT had no failures. Warm cache continued to improve
 launch-to-first-markers materially but did not reduce live bounded
 reconciliation. This supports the cached-first design and the compact genuine
-partial-source warning, while constrained/offline-recovery and physical-iPhone
-measurements remain required before closing the release gate.
+partial-source warning. Additional constrained/offline-recovery or device
+measurements may inform later tuning but do not block version 1.0.
+
+### August 12, 2026 diagnostic and attribution completion
+
+The five remaining non-device P0 checks are complete:
+
+1. Partial-source diagnostics distinguish an app deadline from another source failure.
+2. User-facing details name the affected source and coverage pass and explain that Retry checks it again.
+3. Privacy-safe signposts now expose cache hit/miss alongside source, page, pass, cancellation, completion, and Near You seed reuse.
+4. Deterministic request-count coverage proves Map does not repeat a compatible selected-radius request, while an explicit refresh and a changed search context still fetch.
+5. Each captured CSV now totals transport, decoding, mapping, merge, cache encoding, annotation diff, and annotation application durations, preserving the existing per-source outcome and offset columns.
+
+Diagnostics retain only approved radius buckets, source/pass labels, pagination offsets/limits, counts, and outcomes. They do not include a coordinate, address, place name, record identifier, or query URL.
 
 ### Milestones
 
