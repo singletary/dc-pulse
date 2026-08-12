@@ -27,6 +27,8 @@ Run `scripts/audit-release-assets.sh` before selecting a candidate. It verifies 
 
 Run `scripts/audit-app-store-listing.swift` after changing product-page or review copy. It enforces Apple's field limits, secure first-party URLs, required privacy/independence statements, and placeholder removal. Screenshot auditing also requires the exact ordered filenames, PNG encoding, RGB color space, expected dimensions, and no alpha channel.
 
+Run `scripts/audit-app-store-submission.swift` before entering App Store Connect answers. It validates the structured [submission packet](app-store-submission.md) for candidate build selection, the current age-rating questionnaire including social-media capability, App Privacy, export compliance, private review-contact handling, categories, territory, and manual release. It also cross-checks the app target's Debug/Release version, build, bundle ID, display name, encryption declaration, source privacy manifest, and listing copy.
+
 After creating an archive, run `scripts/audit-release-archive.sh <archive-path> <build-number>`. It verifies the archived version/build, bundle identity, platform and iPhone family, permission copy, encryption declaration, privacy manifest, entitlements, and code signature. A development-signed Organizer archive is reported explicitly; the App Store export must re-sign it, and the exported product/privacy report still require review at the distribution checkpoint.
 
 ## Privacy behavior and draft disclosure

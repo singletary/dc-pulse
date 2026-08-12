@@ -83,7 +83,7 @@ App Store Connect adds the copyright symbol automatically.
 - License agreement: Apple's standard EULA
 - Release option: **Manually release this version** for the first public launch
 - Content rights: **Yes, the app accesses third-party public records.** DC government/DC Open Data attribution is included, and the app links to authoritative sources.
-- Age rating: expected to be the lowest general-audience rating, subject to completing Apple's current questionnaire truthfully. DC Pulse does not provide unrestricted web access, social networking, chat, purchases, gambling, or in-app user publishing.
+- Age rating: expected Apple global rating **4+**, subject to completing Apple's current questionnaire truthfully and confirming the calculated regional panels. DC Pulse has no parental controls or age assurance and does not provide unrestricted web access, user-generated content, messaging/chat, advertising, social media, gambling, loot boxes, contests, or objectionable content. Choose **Not Applicable** for Made for Kids and for an override to a higher rating.
 
 ## App Privacy recommendation
 

@@ -8,6 +8,7 @@ This roadmap contains active work only, ordered by release value, correctness ri
 - Triage defects already reported by the owner and any new defects voluntarily reported before submission.
 - Physical-device and external-beta validation are optional and non-blocking for version 1.0. Per the owner's August 12 decision, unreported device behavior is accepted as working; a specific report reopens only that behavior.
 - Keep signing, capabilities, entitlements, bundle identifiers, certificates, provisioning, and Apple-account configuration unchanged without explicit approval.
+- August 12 submission-packet progress: replacement candidate build 13, the updated age-rating questionnaire (including social media), App Privacy, export compliance, review access, categories/territory, and manual release are encoded and cross-checked against the project. App Store Connect entry, private review contact, legal confirmation, build upload/selection, and submission remain account-owner actions.
 
 ## Near-term discovery TODO — P0/P1
 

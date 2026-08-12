@@ -22,6 +22,7 @@ This is the canonical source for DC Pulse distribution state and immediate relea
 - This is local verification only. Build 11 was not uploaded and App Store Connect metadata was not changed.
 - The next replacement candidate is **build 13** so it cannot collide with completed build 12. The current code passed 222 simulator test cases with zero failures, including all 18 UI tests, plus Release analysis and Xcode archive/store validation. The matching archive is `DC Pulse 2026-08-12, 9.43 AM.xcarchive`; it was not uploaded.
 - The archive metadata, privacy manifest, entitlements, and embedded version/build checks pass, but local signature verification reports `CSSMERR_TP_NOT_TRUSTED` and `security find-identity` currently reports no valid code-signing identities. Treat signing trust as a manual distribution blocker; no keychain, certificate, provisioning, or project-signing settings were changed.
+- The version 1.0 submission packet now locks replacement candidate build 13 and prepares the current age-rating, App Privacy, export-compliance, review, category/territory, and manual-release answers. Automated checks match them to the Xcode project, privacy manifest, and listing; entering private contact details and saving/publishing these answers in App Store Connect remain account-owner actions.
 
 ## Immediate gate
 
