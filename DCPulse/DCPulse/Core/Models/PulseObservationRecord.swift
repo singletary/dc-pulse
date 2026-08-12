@@ -39,7 +39,10 @@ final class PulseObservationRecord {
         lastObservedAt = observedAt
 
         guard let previousStatus,
-              item.status.isNotificationWorthyTransition(from: previousStatus) else { return nil }
+              case .statusChanged = WatchLifecycleEventPolicy.event(
+                previous: previousStatus,
+                current: item.status
+              ) else { return nil }
         return PulseStateSnapshot(item: item, previousStatus: previousStatus, observedAt: observedAt)
     }
 

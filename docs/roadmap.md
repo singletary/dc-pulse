@@ -96,11 +96,11 @@ This remains the highest-priority product-development track after TestFlight sta
 ## 5. Opportunistic background notifications — high, capability-gated
 
 - Add an injectable background-refresh scheduler, register and reschedule app-refresh work, handle expiration/cancellation, report success accurately, and apply retry/backoff.
-- Coalesce foreground and background refreshes to prevent duplicate alerts.
-- Add source-specific identifier refresh and batching for 311, Building Permits, and DDOT permits.
-- Refresh auto-watch regions with bounded recent windows and deduplicate events by source, identifier, event type, and observed state.
-- Preserve the distinction between normalized lifecycle changes and silent age-derived New-to-Active presentation changes.
-- Add recovery UI when notifications or Background App Refresh are disabled.
+- [x] Coalesce launch, foreground, manual, and future background refresh triggers through one persisted refresh gate to prevent duplicate checks and alerts.
+- [x] Add source-specific identifier refresh and bounded batching for 311, Building Permits, and DDOT permits.
+- [x] Refresh Home auto-watch with an eight-day, distance-scoped, page- and item-bounded plan; deduplicate returned records and existing event keys.
+- [x] Preserve the distinction between normalized lifecycle changes and silent age-derived New-to-Active presentation changes through one shared event policy used by watch refresh, persistence, and observations.
+- [x] Add recovery UI when notifications or Background App Refresh are disabled or restricted; foreground/manual checks remain available.
 - Test allowed, denied, offline, low-power, expired, and terminated-app behavior on physical iPhones.
 - Obtain explicit approval before enabling Background Modes/background fetch. Defer server polling and APNs until product use demonstrates the need.
 

@@ -24,6 +24,7 @@ struct AppRootView: View {
     @State private var watchLifecycleSettings = WatchLifecycleSettingsStore()
     @State private var notificationService = NotificationService()
     @State private var watchRefreshStatus = WatchRefreshStatusStore()
+    @State private var appRefreshAvailability = AppRefreshAvailability()
     @State private var notificationPresentation: NotificationPresentation?
     @State private var watchSynchronizationTask: Task<Void, Never>?
     @Environment(\.modelContext) private var modelContext
@@ -48,6 +49,7 @@ struct AppRootView: View {
         .environment(watchLifecycleSettings)
         .environment(notificationService)
         .environment(watchRefreshStatus)
+        .environment(appRefreshAvailability)
         .task {
 #if DEBUG
             UITestScenario.prepareIfRequested(
@@ -57,6 +59,7 @@ struct AppRootView: View {
 #endif
             maintainPulseHistory()
             await notificationService.refreshAuthorizationState()
+            appRefreshAvailability.refresh()
             locationService.requestCurrentLocation()
             await loadInitialLocation()
             store.mapPerformanceDiagnostics.milestone(
@@ -77,14 +80,15 @@ struct AppRootView: View {
             scheduleWatchSynchronization(with: items)
         }
         .onChange(of: navigation.watchRefreshRequestID) { _, _ in
-            Task { await refreshWatchedItems() }
+            Task { await refreshWatchedItems(trigger: .manual) }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task {
+                appRefreshAvailability.refresh()
                 try? await Task.sleep(for: .seconds(2))
                 guard !Task.isCancelled else { return }
-                await refreshWatchedItemsIfNeeded()
+                await refreshWatchedItemsIfNeeded(trigger: .foreground)
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: .openWatchedPulseItem)) { notification in
@@ -169,7 +173,7 @@ struct AppRootView: View {
     private func refreshWatchedItemsAfterLaunchDelay() async {
         try? await Task.sleep(for: .seconds(2))
         guard !Task.isCancelled else { return }
-        await refreshWatchedItemsIfNeeded()
+        await refreshWatchedItemsIfNeeded(trigger: .launch)
     }
 
     private func scheduleWatchSynchronization(with items: [PulseItem]) {
@@ -192,7 +196,10 @@ struct AppRootView: View {
                 explicitGracePeriod: watchLifecycleSettings.explicitWatchGracePeriod.timeInterval
             )
             if let previousStatus,
-               current.status.isNotificationWorthyTransition(from: previousStatus) {
+               case .statusChanged = WatchLifecycleEventPolicy.event(
+                previous: previousStatus,
+                current: current.status
+               ) {
                 recordStatusChange(item: current, previousStatus: previousStatus)
                 Task {
                     await notificationService.notifyStatusChange(
@@ -224,7 +231,10 @@ struct AppRootView: View {
                 modelContext.insert(observation)
                 existing[key] = observation
                 if let previousStatus = knownPreviousStatuses[key],
-                   item.status.isNotificationWorthyTransition(from: previousStatus) {
+                   case .statusChanged = WatchLifecycleEventPolicy.event(
+                    previous: previousStatus,
+                    current: item.status
+                   ) {
                     let snapshot = PulseStateSnapshot(
                         item: item,
                         previousStatus: previousStatus,
@@ -255,10 +265,11 @@ struct AppRootView: View {
         }
     }
 
-    private func refreshWatchedItems() async {
+    private func refreshWatchedItems(trigger: WatchRefreshStatusStore.Trigger) async {
         let snapshots = activeWatchedItems.compactMap(\.item)
-        guard !snapshots.isEmpty, !watchRefreshStatus.isRefreshing else { return }
-        watchRefreshStatus.begin()
+        let shouldRefreshHome = autoWatchSettings.isEnabled && homeLocation.coordinate != nil
+        guard !snapshots.isEmpty || shouldRefreshHome,
+              watchRefreshStatus.begin(trigger: trigger) else { return }
         do {
             let result = try await WatchedItemRefreshCoordinator.live.refresh(snapshots)
             let transitions = Dictionary(uniqueKeysWithValues: result.transitions.map { ($0.item.id, $0) })
@@ -284,8 +295,27 @@ struct AppRootView: View {
                     )
                 }
             }
+            var homeRefreshSucceeded = true
+            if let home = homeLocation.coordinate, autoWatchSettings.isEnabled {
+                do {
+                    let plan = AutoWatchRegionRefreshCoordinator.plan(
+                        home: home,
+                        distanceMiles: autoWatchSettings.distance.rawValue
+                    )
+                    let homeResult = try await AutoWatchRegionRefreshCoordinator.live.refresh(plan)
+                    addAutomaticWatches(from: homeResult.items)
+                    recordObservations(from: homeResult.items)
+                    homeRefreshSucceeded = homeResult.warnings.isEmpty
+                } catch is CancellationError {
+                    throw CancellationError()
+                } catch {
+                    homeRefreshSucceeded = false
+                }
+            }
             try? modelContext.save()
-            watchRefreshStatus.complete(success: result.failedSources.isEmpty)
+            watchRefreshStatus.complete(
+                success: result.failedSources.isEmpty && homeRefreshSucceeded
+            )
         } catch is CancellationError {
             watchRefreshStatus.complete(success: false)
         } catch {
@@ -297,12 +327,15 @@ struct AppRootView: View {
         watchedItems.filter { !$0.isArchived }
     }
 
-    private func refreshWatchedItemsIfNeeded(now: Date = .now) async {
+    private func refreshWatchedItemsIfNeeded(
+        trigger: WatchRefreshStatusStore.Trigger,
+        now: Date = .now
+    ) async {
         if let lastAttempt = watchRefreshStatus.lastAttempt,
            now.timeIntervalSince(lastAttempt) < 15 * 60 {
             return
         }
-        await refreshWatchedItems()
+        await refreshWatchedItems(trigger: trigger)
     }
 
     private func recordStatusChange(item: PulseItem, previousStatus: PulseItem.Status) {

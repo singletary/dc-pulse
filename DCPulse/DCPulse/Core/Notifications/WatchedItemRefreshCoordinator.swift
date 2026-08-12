@@ -19,9 +19,14 @@ struct WatchedItemRefreshCoordinator: Sendable {
     }
 
     private let repositories: [PulseItem.Source: any WatchedItemRefreshRepositoryProtocol]
+    private let batchSize: Int
 
-    init(repositories: [any WatchedItemRefreshRepositoryProtocol]) {
+    init(
+        repositories: [any WatchedItemRefreshRepositoryProtocol],
+        batchSize: Int = 50
+    ) {
         self.repositories = Dictionary(uniqueKeysWithValues: repositories.map { ($0.source, $0) })
+        self.batchSize = max(1, batchSize)
     }
 
     static let live = WatchedItemRefreshCoordinator(repositories: [
@@ -29,8 +34,12 @@ struct WatchedItemRefreshCoordinator: Sendable {
     ])
 
     func refresh(_ watchedItems: [PulseItem]) async throws -> Result {
-        let existing = Dictionary(uniqueKeysWithValues: watchedItems.map { ($0.id, $0) })
-        let grouped = Dictionary(grouping: watchedItems, by: { $0.id.source })
+        let existing = Dictionary(
+            watchedItems.map { ($0.id, $0) },
+            uniquingKeysWith: { _, latest in latest }
+        )
+        let uniqueItems = Array(existing.values)
+        let grouped = Dictionary(grouping: uniqueItems, by: { $0.id.source })
         var refreshed: [PulseItem] = []
         var failedSources: [PulseItem.Source] = []
 
@@ -40,8 +49,15 @@ struct WatchedItemRefreshCoordinator: Sendable {
                 continue
             }
             do {
-                let identifiers = grouped[source, default: []].map(\.id.sourceIdentifier)
-                refreshed.append(contentsOf: try await repository.items(withIdentifiers: identifiers))
+                let identifiers = Array(Set(
+                    grouped[source, default: []].map(\.id.sourceIdentifier)
+                )).sorted()
+                for batchStart in stride(from: 0, to: identifiers.count, by: batchSize) {
+                    let batchEnd = min(batchStart + batchSize, identifiers.count)
+                    refreshed.append(contentsOf: try await repository.items(
+                        withIdentifiers: Array(identifiers[batchStart..<batchEnd])
+                    ))
+                }
             } catch is CancellationError {
                 throw CancellationError()
             } catch {
@@ -52,11 +68,14 @@ struct WatchedItemRefreshCoordinator: Sendable {
         let refreshedByID = Dictionary(uniqueKeysWithValues: refreshed.map { ($0.id, $0) })
         let transitions = refreshed.compactMap { item -> StatusTransition? in
             guard let prior = existing[item.id],
-                  item.status.isNotificationWorthyTransition(from: prior.status) else { return nil }
+                  case .statusChanged = WatchLifecycleEventPolicy.event(
+                    previous: prior.status,
+                    current: item.status
+                  ) else { return nil }
             return StatusTransition(previousStatus: prior.status, item: item)
         }
         let failedSet = Set(failedSources)
-        let missing = watchedItems.compactMap { item in
+        let missing = uniqueItems.compactMap { item in
             failedSet.contains(item.id.source) || refreshedByID[item.id] != nil ? nil : item.id
         }
         return Result(

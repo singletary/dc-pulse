@@ -11,6 +11,7 @@ struct PlacesView: View {
     @Environment(AppNavigation.self) private var navigation
     @Environment(NotificationService.self) private var notificationService
     @Environment(WatchRefreshStatusStore.self) private var watchRefreshStatus
+    @Environment(AppRefreshAvailability.self) private var appRefreshAvailability
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \WatchedPulseItem.watchedAt, order: .reverse) private var watchedItems: [WatchedPulseItem]
     @Query(sort: \FollowedPlace.followedAt, order: .reverse) private var followedPlaces: [FollowedPlace]
@@ -189,6 +190,7 @@ struct PlacesView: View {
             }
             Section("Alerts") {
                 notificationControls
+                backgroundRefreshRecovery
                 if watchRefreshStatus.isRefreshing {
                     HStack { Spacer(); ProgressView("Checking watched items…"); Spacer() }
                 } else {
@@ -373,6 +375,26 @@ struct PlacesView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             Text("System alerts are sent only after DC Pulse refreshes and finds matching activity. Delivery is not immediate.")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+
+    @ViewBuilder private var backgroundRefreshRecovery: some View {
+        switch appRefreshAvailability.state {
+        case .available, .unknown:
+            EmptyView()
+        case .denied:
+            Label("Background App Refresh is off", systemImage: "arrow.clockwise.circle")
+                .foregroundStyle(.secondary)
+            Text("DC Pulse can still check watched items while the app is open.")
+                .font(.caption).foregroundStyle(.secondary)
+            Link(destination: URL(string: UIApplication.openSettingsURLString)!) {
+                Label("Open Settings", systemImage: "gear")
+            }
+        case .restricted:
+            Label("Background refresh is restricted", systemImage: "arrow.clockwise.circle")
+                .foregroundStyle(.secondary)
+            Text("DC Pulse can still check watched items while the app is open. This restriction may be managed by the device or account.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
